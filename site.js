@@ -1,27 +1,10 @@
 const photo = (number) => `/assets/klaudia-${number}.jpg`;
 
-const projects = [
-  { name: "Hacienda by Wabi", location: "Tulum, Mexico", category: "Private villa", images: [2, 3, 4, 5, 6] },
-  { name: "Sun’n Salt Villa", location: "Corfu, Greece", category: "Private villa", images: [41, 38, 39, 35, 36, 37, 42] },
-  { name: "Palácio Ludovice", location: "Lisbon, Portugal", category: "Wine Experience Hotel", images: [18, 17, 19, 14, 15, 16] },
-  { name: "Hotel Indigo Krakow", location: "Krakow, Poland", category: "Wawel Castle", images: [9, 8, 10, 11, 12] },
-  { name: "Hotel Indigo Venice", location: "Venice, Italy", category: "Sant’Elena by IHG", images: [20, 21, 22] },
-  { name: "Fraser Suites", location: "Hamburg, Germany", category: "Hotel", images: [24, 23, 25, 26, 27] },
-  { name: "Hotel Pullmann", location: "Budapest, Hungary", category: "Hotel", images: [31, 30, 32, 33, 34] },
-  { name: "Clipper Boardinghouse", location: "Hamburg, Germany", category: "Hotel", images: [44, 46, 47, 48, 49] },
-];
-
 const destinations = [
   { name: "Warsaw", caption: "City strolls", detail: "A little local guide to slow mornings, tucked-away cafés, and the streets worth wandering.", image: 54 },
   { name: "Rome", caption: "Iconic landmarks", detail: "Beautiful corners, memorable meals, and a few favorite ways to experience the Eternal City.", image: 55 },
   { name: "Zakynthos", caption: "Island days", detail: "Clear-water coves, sunlit stops, and the island moments you’ll want to linger over.", image: 56 },
   { name: "Lisbon", caption: "Rooftops & tiles", detail: "A collection of hillside views, tiled streets, and places to pause for one more pastel de nata.", image: 57 },
-];
-
-const testimonials = [
-  { quote: "Working with Klaudia was effortless and inspiring. She understood the feeling we wanted to evoke and translated it into visuals that were both artistic and emotionally rich. The photos and videos made our listing stand out in a sea of sameness.", by: "Hacienda Wabi", place: "Tulum, Mexico" },
-  { quote: "Klaudia didn’t just photograph our villa — she captured its essence. Her eye for detail and the relaxed, sun-soaked mood she created made our space feel truly alive. The content she delivered helped us connect with exactly the kind of guests we dreamed of welcoming.", by: "Sun’n Salt Villa", place: "Corfu, Greece" },
-  { quote: "Working with Klaudia was super easy, her creative vision in terms of lifestyle photos was perfectly aligning with our brand. She took the time to thoughtfully showcase every part of the guest journey from slow breakfasts to the inviting atmosphere of our bar, the cozy details in each room and quiet staycation moments.", by: "Hotel Pullmann", place: "Budapest, Hungary" },
 ];
 
 function projectCard(project, index) {
@@ -33,8 +16,47 @@ function projectCard(project, index) {
   </article>`;
 }
 
-const featuredProjects = document.querySelector("#featured-projects");
-if (featuredProjects) featuredProjects.innerHTML = projects.slice(0, 3).map(projectCard).join("");
+/* S3: "Selected stories." cards with a postcard that appears on hover / focus / "Open postcard" tap. */
+function storyCard(slug) {
+  const index = projects.findIndex((project) => project.slug === slug);
+  if (index < 0) return "";
+  const project = projects[index];
+  const number = postcardNumber(index);
+  return `<article class="story-card" data-reveal>
+    <a class="story-link" href="${projectUrl(project)}">
+      <div class="story-media">
+        <img src="${photo(project.images[0])}" alt="${project.name}, ${project.location}" loading="lazy" />
+        <div class="postcard" id="postcard-${project.slug}" aria-hidden="true">
+          <p class="postcard-no">Postcard No. ${number}</p>
+          ${postmarkSvg(project.postcard.from, number)}
+          <p class="postcard-greeting">Greetings from ${project.postcard.from}.</p>
+          <p class="postcard-line">${project.postcard.line}</p>
+          <p class="postcard-open">Open postcard <span>→</span></p>
+        </div>
+      </div>
+      <div class="story-caption"><h3>${project.name}</h3><p>${project.location}</p></div>
+    </a>
+    <button class="story-toggle" type="button" aria-expanded="false" aria-controls="postcard-${project.slug}"><span class="story-toggle-label">Open postcard</span><span class="story-toggle-close" aria-hidden="true">×</span></button>
+  </article>`;
+}
+const featuredStories = document.querySelector("#featured-stories");
+if (featuredStories) {
+  featuredStories.innerHTML = featuredProjectSlugs.map(storyCard).join("");
+  featuredStories.addEventListener("click", (event) => {
+    const toggle = event.target.closest(".story-toggle");
+    if (!toggle) return;
+    const card = toggle.closest(".story-card");
+    const open = !card.classList.contains("is-postcard-open");
+    featuredStories.querySelectorAll(".story-card.is-postcard-open").forEach((other) => {
+      other.classList.remove("is-postcard-open");
+      other.querySelector(".story-toggle").setAttribute("aria-expanded", "false");
+      other.querySelector(".story-toggle-label").textContent = "Open postcard";
+    });
+    card.classList.toggle("is-postcard-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.querySelector(".story-toggle-label").textContent = open ? "Close postcard" : "Open postcard";
+  });
+}
 const allProjects = document.querySelector("#all-projects");
 if (allProjects) allProjects.innerHTML = projects.map(projectCard).join("");
 
@@ -187,7 +209,7 @@ document.addEventListener("click", (event) => {
   const trigger = event.target.closest("[data-project]");
   if (!trigger) return;
   currentProject = projects[Number(trigger.dataset.project)];
-  imageIndex = 0;
+  imageIndex = Number(trigger.dataset.image || 0);
   updateGallery();
   gallery.showModal();
 });

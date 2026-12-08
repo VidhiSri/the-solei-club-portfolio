@@ -1,0 +1,93 @@
+/*
+ * The Solei Club: shared project, postcard and testimonial data.
+ *
+ * Edit names, places, categories, photos and postcard lines here.
+ * - Postcard numbers follow the order of this list (first project = No. 001).
+ * - "images" are photo numbers in /assets (klaudia-<number>.jpg); the first one is the cover photo.
+ * - The homepage reads this file directly in the browser.
+ * - Project pages (portfolio/<slug>.html) are plain static HTML made from this file.
+ *   After changing anything here, run `node tools/build-project-pages.js` once and commit the result.
+ */
+const projects = [
+  {
+    slug: "hacienda-by-wabi",
+    name: "Hacienda by Wabi",
+    location: "Tulum, Mexico",
+    category: "Private villa",
+    images: [2, 3, 4, 5, 6],
+    postcard: { from: "Tulum", line: "Warm stone, jungle light and the slowest afternoons." },
+  },
+  {
+    slug: "sunn-salt-villa",
+    name: "Sun’n Salt Villa",
+    location: "Corfu, Greece",
+    category: "Private villa",
+    images: [41, 38, 39, 35, 36, 37, 42],
+    postcard: { from: "Corfu", line: "A little story from the Ionian Sea." },
+  },
+  {
+    slug: "palacio-ludovice",
+    name: "Palácio Ludovice",
+    location: "Lisbon, Portugal",
+    category: "Wine Experience Hotel",
+    images: [18, 17, 19, 14, 15, 16],
+    postcard: { from: "Lisbon", line: "Old palace walls, a glass of wine and golden Lisbon light." },
+  },
+  {
+    slug: "hotel-indigo-krakow",
+    name: "Hotel Indigo Krakow",
+    location: "Krakow, Poland",
+    category: "Wawel Castle",
+    images: [9, 8, 10, 11, 12],
+    postcard: { from: "Krakow", line: "Morning walks in the shadow of Wawel Castle." },
+  },
+  {
+    slug: "hotel-indigo-venice",
+    name: "Hotel Indigo Venice",
+    location: "Venice, Italy",
+    category: "Sant’Elena by IHG",
+    images: [20, 21, 22],
+    postcard: { from: "Venice", line: "The quiet side of the lagoon, far from the crowds." },
+  },
+  {
+    slug: "fraser-suites-hamburg",
+    name: "Fraser Suites",
+    location: "Hamburg, Germany",
+    category: "Hotel",
+    images: [24, 23, 25, 26, 27],
+    postcard: { from: "Hamburg", line: "Grand old rooms and a city that feels like home." },
+  },
+  {
+    slug: "hotel-pullman-budapest",
+    name: "Hotel Pullman",
+    location: "Budapest, Hungary",
+    category: "Hotel",
+    images: [31, 30, 32, 33, 34],
+    postcard: { from: "Budapest", line: "Slow breakfasts, cosy corners and evenings by the Danube." },
+  },
+  {
+    slug: "clipper-boardinghouse-hamburg",
+    name: "Clipper Boardinghouse",
+    location: "Hamburg, Germany",
+    category: "Hotel",
+    images: [44, 46, 47, 48, 49],
+    postcard: { from: "Hamburg", line: "A home by the water, for stays that last a little longer." },
+  },
+];
+
+/* The three projects shown under "Selected stories." on the homepage. */
+const featuredProjectSlugs = ["hacienda-by-wabi", "sunn-salt-villa", "palacio-ludovice"];
+
+/* "project" links a review to its project page (use the project's slug). */
+const testimonials = [
+  { project: "hacienda-by-wabi", quote: "Working with Klaudia was effortless and inspiring. She understood the feeling we wanted to evoke and translated it into visuals that were both artistic and emotionally rich. The photos and videos made our listing stand out in a sea of sameness.", by: "Hacienda Wabi", place: "Tulum, Mexico" },
+  { project: "sunn-salt-villa", quote: "Klaudia didn’t just photograph our villa — she captured its essence. Her eye for detail and the relaxed, sun-soaked mood she created made our space feel truly alive. The content she delivered helped us connect with exactly the kind of guests we dreamed of welcoming.", by: "Sun’n Salt Villa", place: "Corfu, Greece" },
+  { project: "hotel-pullman-budapest", quote: "Working with Klaudia was super easy, her creative vision in terms of lifestyle photos was perfectly aligning with our brand. She took the time to thoughtfully showcase every part of the guest journey from slow breakfasts to the inviting atmosphere of our bar, the cozy details in each room and quiet staycation moments.", by: "Hotel Pullman", place: "Budapest, Hungary" },
+];
+
+/* Helpers shared by the site script and the page generator. */
+const postcardNumber = (index) => String(index + 1).padStart(3, "0");
+const projectUrl = (project) => `/portfolio/${project.slug}`;
+const postmarkSvg = (from, number) => `<svg class="postmark" viewBox="0 0 100 64" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 22c6-4 12 4 18 0s12-4 18 0"/><path d="M2 32c6-4 12 4 18 0s12-4 18 0"/><path d="M2 42c6-4 12 4 18 0s12-4 18 0"/><circle cx="68" cy="32" r="28"/><circle cx="68" cy="32" r="22.5" stroke-dasharray="1.5 2.5"/></g><text x="68" y="31" text-anchor="middle">${from.toUpperCase()}</text><text class="postmark-no" x="68" y="42" text-anchor="middle">No. ${number}</text></svg>`;
+
+if (typeof module !== "undefined") module.exports = { projects, featuredProjectSlugs, testimonials, postcardNumber, projectUrl, postmarkSvg };
