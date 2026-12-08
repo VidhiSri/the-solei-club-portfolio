@@ -101,15 +101,64 @@ const portfolioHero = [
 const featuredProjectSlugs = ["hacienda-by-wabi", "sunn-salt-villa", "palacio-ludovice"];
 
 /*
- * Pocket guides (S7 homepage preview, S8 The Solei Atlas + guide pages /pocket-guides/<slug>).
- * "image" is a photo number in /assets like above (the guide's cover); "lat"/"lng" place its map marker.
- * "project" (optional) links the guide to a matching hotel project by slug.
+ * Pocket guides (S7 homepage preview, S8 The Solei Atlas /pocket-guides + guide pages /pocket-guides/<slug>).
+ * The Atlas map, the guide cards and the guide pages all come from this list (in this order; prev/next follow it).
+ * - "image" is a photo number in /assets like above (the guide's cover); "lat"/"lng" place its map pin;
+ *   optional "zoom" sets how close the guide page's map starts (default 12 = city; 10 suits an island).
+ * - "detail" is the short intro under the guide's name.
+ * - "projects" (optional) lists matching hotel projects by slug; they appear as cards at the end of the guide.
+ * - "sectionTitles" (optional) renames a chapter for this guide, e.g. { gems: "Hidden gems" } for a city without beaches.
+ * - Chapters ("recommendations", "restaurants", "gems", "sights") are lists of places:
+ *     { name: "Café name", type: "Café", area: "Alfama", note: "One or two lines in Klaudia’s words.", googleMapsUrl: "https://maps.app.goo.gl/..." }
+ *   ("type", "area", "note" and "googleMapsUrl" are optional). An empty list shows an elegant "coming soon" note.
+ * - "savedPlaces" are the pins on the guide's "Saved places" map:
+ *     { name: "Place name", type: "Restaurant", lat: 38.7101, lng: -9.1366, googleMapsUrl: "https://maps.app.goo.gl/..." }
+ *   While the list is empty the map shows the city pin and "Saved places coming soon".
+ * After changing anything here, run `node tools/build-guide-pages.js` once and commit the result.
  */
 const pocketGuides = [
-  { slug: "warsaw", name: "Warsaw", country: "Poland", caption: "City strolls", detail: "A little local guide to slow mornings, tucked-away cafés, and the streets worth wandering.", image: 54, alt: "Klaudia crossing a Warsaw street with the Palace of Culture and Science behind her", lat: 52.2297, lng: 21.0122 },
-  { slug: "rome", name: "Rome", country: "Italy", caption: "Iconic landmarks", detail: "Beautiful corners, memorable meals, and a few favorite ways to experience the Eternal City.", image: 55, alt: "Klaudia tasting fresh fruit at a market stall in Rome", lat: 41.9028, lng: 12.4964 },
-  { slug: "zakynthos", name: "Zakynthos", country: "Greece", caption: "Island days", detail: "Clear-water coves, sunlit stops, and the island moments you’ll want to linger over.", image: 56, alt: "Klaudia looking out over the turquoise water of a Zakynthos cove", lat: 37.7870, lng: 20.8999 },
-  { slug: "lisbon", name: "Lisbon", country: "Portugal", caption: "Rooftops & tiles", detail: "A collection of hillside views, tiled streets, and places to pause for one more pastel de nata.", image: 57, alt: "Klaudia on the riverside beach in front of Belém Tower, Lisbon", lat: 38.7223, lng: -9.1393, project: "palacio-ludovice" },
+  {
+    slug: "warsaw", name: "Warsaw", country: "Poland", caption: "City strolls",
+    detail: "A little local guide to slow mornings, tucked-away cafés, and the streets worth wandering.",
+    image: 54, alt: "Klaudia crossing a Warsaw street with the Palace of Culture and Science behind her",
+    lat: 52.2297, lng: 21.0122,
+    sectionTitles: { gems: "Hidden gems" },
+    recommendations: [], restaurants: [], gems: [], sights: [], savedPlaces: [],
+  },
+  {
+    slug: "rome", name: "Rome", country: "Italy", caption: "Iconic landmarks",
+    detail: "Beautiful corners, memorable meals, and a few favorite ways to experience the Eternal City.",
+    image: 55, alt: "Klaudia tasting fresh fruit at a market stall in Rome",
+    lat: 41.9028, lng: 12.4964,
+    sectionTitles: { gems: "Hidden gems" },
+    recommendations: [], restaurants: [], gems: [], sights: [], savedPlaces: [],
+  },
+  {
+    slug: "zakynthos", name: "Zakynthos", country: "Greece", caption: "Island days",
+    detail: "Clear-water coves, sunlit stops, and the island moments you’ll want to linger over.",
+    image: 56, alt: "Klaudia looking out over the turquoise water of a Zakynthos cove",
+    lat: 37.7870, lng: 20.8999, zoom: 10,
+    recommendations: [], restaurants: [], gems: [], sights: [], savedPlaces: [],
+  },
+  {
+    slug: "lisbon", name: "Lisbon", country: "Portugal", caption: "Rooftops & tiles",
+    detail: "A collection of hillside views, tiled streets, and places to pause for one more pastel de nata.",
+    image: 57, alt: "Klaudia on the riverside beach in front of Belém Tower, Lisbon",
+    lat: 38.7223, lng: -9.1393,
+    projects: ["palacio-ludovice"],
+    recommendations: [], restaurants: [], gems: [], sights: [], savedPlaces: [],
+  },
+];
+
+/*
+ * The chapters of every guide page, in order. "title" is the default heading ("sectionTitles" on a guide overrides it);
+ * "soon" is the quiet note shown while a chapter is still empty ({city} becomes the guide's name).
+ */
+const guideSections = [
+  { key: "recommendations", title: "Personal recommendations", soon: "Klaudia’s own favourites in {city}: the places she returns to, and the ones she tells friends about first." },
+  { key: "restaurants", title: "Restaurants & cafés", soon: "Long breakfasts, slow lunches and the tables worth booking ahead, gathered one meal at a time." },
+  { key: "gems", title: "Beaches & hidden gems", soon: "Quiet corners, secret viewpoints and the spots most visitors walk straight past." },
+  { key: "sights", title: "Activities & sights", soon: "The classics done beautifully, plus a few experiences that make {city} feel like yours." },
 ];
 
 /* The three guides in the homepage carousel, in order (the first one starts in the centre). */
@@ -126,6 +175,7 @@ const testimonials = [
 const postcardNumber = (index) => String(index + 1).padStart(3, "0");
 const projectUrl = (project) => `/portfolio/${project.slug}`;
 const guideUrl = (guide) => `/pocket-guides/${guide.slug}`;
+const googleMapsSearchUrl = (query) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 const postmarkSvg = (from, number) => `<svg class="postmark" viewBox="0 0 100 64" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 22c6-4 12 4 18 0s12-4 18 0"/><path d="M2 32c6-4 12 4 18 0s12-4 18 0"/><path d="M2 42c6-4 12 4 18 0s12-4 18 0"/><circle cx="68" cy="32" r="28"/><circle cx="68" cy="32" r="22.5" stroke-dasharray="1.5 2.5"/></g><text x="68" y="31" text-anchor="middle">${from.toUpperCase()}</text><text class="postmark-no" x="68" y="42" text-anchor="middle">No. ${number}</text></svg>`;
 
-if (typeof module !== "undefined") module.exports = { projects, portfolioHero, featuredProjectSlugs, pocketGuides, featuredGuideSlugs, testimonials, postcardNumber, projectUrl, guideUrl, postmarkSvg };
+if (typeof module !== "undefined") module.exports = { projects, portfolioHero, featuredProjectSlugs, pocketGuides, guideSections, featuredGuideSlugs, testimonials, postcardNumber, projectUrl, guideUrl, googleMapsSearchUrl, postmarkSvg };

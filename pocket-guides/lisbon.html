@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8f7f2" />
+    <meta name="description" content="Lisbon pocket guide by Klaudia for The Solei Club: A collection of hillside views, tiled streets, and places to pause for one more pastel de nata." />
+    <title>Lisbon Pocket Guide — The Solei Club</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="preload" as="image" href="/assets/klaudia-57.jpg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+    <script src="/data.js" defer></script>
+    <script src="/site.js" defer></script>
+  </head>
+  <body class="page-guide">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-start">
+        <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">
+          <span></span><span></span>
+        </button>
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+          <a class="nav-link" href="/portfolio">Portfolio</a>
+          <a class="nav-link" href="/services">Services</a>
+          <a class="nav-link" href="/about">About</a>
+          <a class="nav-link" href="/pocket-guides" aria-current="true">Pocket Guides</a>
+        </nav>
+      </div>
+      <a class="header-brand" href="/" aria-label="The Solei Club home">
+        <img class="brand-logo" src="/assets/solei-logo.png" alt="" width="44" height="44" />
+        <span class="wordmark">the solei club</span>
+      </a>
+      <div class="header-end">
+        <a class="header-instagram" href="https://www.instagram.com/klaudiasgram/" target="_blank" rel="noreferrer" aria-label="Klaudia on Instagram (opens in a new tab)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".6" fill="currentColor" stroke="none"/></svg></a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="project-hero guide-hero" aria-labelledby="guide-title" style="--hero-max-w:668px">
+        <div class="project-hero-text">
+          <a class="back-link" href="/pocket-guides"><span aria-hidden="true">←</span> Back to the Atlas</a>
+          <div class="project-hero-heading">
+            <p class="eyebrow">Pocket guide · Portugal</p>
+            <h1 class="project-title" id="guide-title">Lisbon</h1>
+            <p class="project-place">Rooftops &amp; tiles</p>
+            <p class="guide-intro">A collection of hillside views, tiled streets, and places to pause for one more pastel de nata.</p>
+          </div>
+          <p class="project-hero-meta"><span>38.72° N · 9.14° W</span><span>4 chapters</span></p>
+        </div>
+        <div class="project-hero-photo">
+          <img src="/assets/klaudia-57.jpg" alt="Klaudia on the riverside beach in front of Belém Tower, Lisbon" width="607" height="609" fetchpriority="high" />
+        </div>
+      </section>
+
+      <section class="section guide-chapters-section" aria-labelledby="chapters-title">
+        <div class="container guide-chapters">
+          <div class="guide-chapters-intro">
+            <p class="eyebrow">Inside the guide</p>
+            <h2 class="section-title" id="chapters-title">Klaudia’s <em>Lisbon.</em></h2>
+          </div>
+          <section class="guide-chapter" aria-labelledby="chapter-recommendations">
+            <div class="guide-chapter-head">
+              <p class="eyebrow">Chapter 01</p>
+              <h3 id="chapter-recommendations">Personal recommendations</h3>
+            </div>
+            <div class="guide-chapter-body">
+              <div class="coming-soon">
+                <p class="coming-soon-label">Coming soon</p>
+                <p class="coming-soon-line">Klaudia’s own favourites in Lisbon: the places she returns to, and the ones she tells friends about first.</p>
+              </div>
+            </div>
+          </section>
+          <section class="guide-chapter" aria-labelledby="chapter-restaurants">
+            <div class="guide-chapter-head">
+              <p class="eyebrow">Chapter 02</p>
+              <h3 id="chapter-restaurants">Restaurants &amp; cafés</h3>
+            </div>
+            <div class="guide-chapter-body">
+              <div class="coming-soon">
+                <p class="coming-soon-label">Coming soon</p>
+                <p class="coming-soon-line">Long breakfasts, slow lunches and the tables worth booking ahead, gathered one meal at a time.</p>
+              </div>
+            </div>
+          </section>
+          <section class="guide-chapter" aria-labelledby="chapter-gems">
+            <div class="guide-chapter-head">
+              <p class="eyebrow">Chapter 03</p>
+              <h3 id="chapter-gems">Beaches &amp; hidden gems</h3>
+            </div>
+            <div class="guide-chapter-body">
+              <div class="coming-soon">
+                <p class="coming-soon-label">Coming soon</p>
+                <p class="coming-soon-line">Quiet corners, secret viewpoints and the spots most visitors walk straight past.</p>
+              </div>
+            </div>
+          </section>
+          <section class="guide-chapter" aria-labelledby="chapter-sights">
+            <div class="guide-chapter-head">
+              <p class="eyebrow">Chapter 04</p>
+              <h3 id="chapter-sights">Activities &amp; sights</h3>
+            </div>
+            <div class="guide-chapter-body">
+              <div class="coming-soon">
+                <p class="coming-soon-label">Coming soon</p>
+                <p class="coming-soon-line">The classics done beautifully, plus a few experiences that make Lisbon feel like yours.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="section guide-map-section" aria-labelledby="saved-title">
+        <div class="container guide-map-layout">
+          <div class="guide-map-copy">
+            <p class="eyebrow">The map</p>
+            <h2 class="section-title" id="saved-title">Saved <em>places.</em></h2>
+              <div class="coming-soon">
+                <p class="coming-soon-label">Saved places coming soon</p>
+                <p class="coming-soon-line">Klaudia is pinning her favourite Lisbon addresses to this map. Until then, explore the city on Google Maps.</p>
+              </div>
+            <a class="button button-outline guide-maps-button" href="https://www.google.com/maps/search/?api=1&query=Lisbon%2C%20Portugal" target="_blank" rel="noreferrer">Open in Google Maps <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+          </div>
+          <div class="atlas-map-frame">
+            <div class="solei-map guide-map" id="guide-map" data-map="guide" data-guide="lisbon" role="region" aria-label="Map of Lisbon">
+            <div class="map-fallback">
+              <ol class="map-fallback-list">
+                <li><a href="/pocket-guides/lisbon"><span class="map-fallback-name">Lisbon</span><span class="map-fallback-coords">38.72° N · 9.14° W</span></a></li>
+              </ol>
+              <p class="map-fallback-note">Saved places in Lisbon are coming soon.</p>
+            </div>
+            </div>
+            <p class="map-hint"><span>38.72° N · 9.14° W</span><span class="map-hint-zoom">Click the map to zoom with your scroll wheel</span></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section guide-stays-section" aria-labelledby="stays-title">
+        <div class="container">
+          <div class="guide-stays-intro">
+            <p class="eyebrow">Where to stay</p>
+            <h2 class="section-title" id="stays-title">Stays from <em>the portfolio.</em></h2>
+          </div>
+          <div class="guide-stays-grid" style="--card-max:587px">
+            <article class="portfolio-card">
+              <a class="story-link" href="/portfolio/palacio-ludovice">
+                <div class="story-media"><img src="/assets/klaudia-16.jpg" alt="Palácio Ludovice, Lisbon, Portugal" width="534" height="799" loading="lazy" decoding="async" /></div>
+                <div class="story-caption"><h3>Palácio Ludovice</h3><p>Lisbon, Portugal</p></div>
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <nav class="guide-pagination-nav" aria-label="More pocket guides">
+        <div class="guide-pagination-links">
+          <a class="guide-step guide-step-prev" href="/pocket-guides/zakynthos">
+            <span class="guide-step-photo"><img src="/assets/klaudia-56.jpg" alt="" loading="lazy" decoding="async" /></span>
+            <span class="guide-step-copy"><span class="eyebrow">Previous guide</span><span class="guide-step-name"><span class="guide-step-arrow" aria-hidden="true">←</span> Zakynthos</span><span class="guide-step-caption">Island days</span></span>
+          </a>
+          <a class="guide-step guide-step-next" href="/pocket-guides/warsaw">
+            <span class="guide-step-copy"><span class="eyebrow">Next guide</span><span class="guide-step-name">Warsaw <span class="guide-step-arrow" aria-hidden="true">→</span></span><span class="guide-step-caption">City strolls</span></span>
+            <span class="guide-step-photo"><img src="/assets/klaudia-54.jpg" alt="" loading="lazy" decoding="async" /></span>
+          </a>
+        </div>
+        <a class="back-link" href="/pocket-guides"><span aria-hidden="true">←</span> Back to the Atlas</a>
+      </nav>
+    </main>
+
+    <footer class="site-footer"><div class="footer-main"><a class="footer-brand" href="/"><img src="/assets/solei-logo.png" alt="The Solei Club logo" loading="lazy" /><span class="wordmark">the solei club<small>Travel · Spaces · Stories</small></span></a><nav aria-label="Footer navigation"><a href="/portfolio">Portfolio</a><a href="/services">Services</a><a href="/about">About</a><a href="/pocket-guides">Pocket Guides</a><a href="/#contact">Contact</a></nav><a class="instagram-link" href="https://www.instagram.com/klaudiasgram/" target="_blank" rel="noreferrer" aria-label="Klaudia on Instagram">◎ &nbsp;@klaudiasgram</a></div><div class="footer-bottom"><span>© <span id="year"></span> The Solei Club</span><span>Beautiful places. Meaningful stories.</span><a href="mailto:thesoleiclub@gmail.com">thesoleiclub@gmail.com</a><span class="footer-legal"><a href="/privacy">Privacy Policy</a><a href="/impressum">Impressum</a></span></div></footer>
+  </body>
+</html>

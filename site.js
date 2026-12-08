@@ -288,3 +288,62 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
   }
   observeRevealElements();
 }
+
+/* S8: The Solei Atlas map (/pocket-guides) and the "Saved places" map on each guide page.
+   Leaflet + CARTO Positron tiles load from CDNs; if Leaflet is missing, the static list written into the map
+   frame by tools/build-guide-pages.js stays in place (and the guide cards below still work). */
+const mapElements = document.querySelectorAll(".solei-map");
+if (mapElements.length && window.L) {
+  const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const pinIcon = (label, variant = "") => L.divIcon({
+    className: `solei-pin${variant ? ` solei-pin-${variant}` : ""}`,
+    html: `<span class="solei-pin-dot"></span>${label ? `<span class="solei-pin-label">${escapeHtml(label)}</span>` : ""}`,
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
+    popupAnchor: [0, -14],
+  });
+  const baseMap = (element, options) => {
+    element.querySelector(".map-fallback")?.remove();
+    const map = L.map(element, { scrollWheelZoom: false, zoomControl: false, attributionControl: false, ...options });
+    L.control.zoom({ position: "bottomright" }).addTo(map);
+    L.control.attribution({ position: "bottomleft", prefix: '<a href="https://leafletjs.com" target="_blank" rel="noreferrer">Leaflet</a>' }).addTo(map);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>',
+      subdomains: "abcd",
+      maxZoom: 19,
+    }).addTo(map);
+    // Scroll-wheel zoom only after the map is clicked (so the page scroll is never trapped); off again on leaving it.
+    const frame = element.closest(".atlas-map-frame");
+    map.on("click focus", () => { map.scrollWheelZoom.enable(); frame?.classList.add("is-zoom-ready"); });
+    map.on("mouseout", () => { map.scrollWheelZoom.disable(); frame?.classList.remove("is-zoom-ready"); });
+    element.classList.add("is-ready");
+    return map;
+  };
+
+  mapElements.forEach((element) => {
+    if (element.dataset.map === "atlas") {
+      const map = baseMap(element, { minZoom: 2, maxZoom: 12 });
+      const markers = pocketGuides.map((guide) => {
+        const popup = `<a class="map-popup" href="${guideUrl(guide)}">
+          <img src="${photo(guide.image)}" alt="" width="72" height="72" />
+          <span class="map-popup-copy"><span class="map-popup-country">${escapeHtml(guide.country)}</span><span class="map-popup-name">${escapeHtml(guide.name)}</span><span class="map-popup-caption">${escapeHtml(guide.caption)}</span><span class="map-popup-open">Open guide <span aria-hidden="true">→</span></span></span>
+        </a>`;
+        return L.marker([guide.lat, guide.lng], { icon: pinIcon(guide.name), title: `${guide.name}: ${guide.caption}`, alt: guide.name, riseOnHover: true })
+          .bindPopup(popup, { className: "solei-popup", closeButton: true, maxWidth: 300, minWidth: 240, autoPanPadding: [24, 24] })
+          .addTo(map);
+      });
+      map.fitBounds(L.featureGroup(markers).getBounds(), { padding: element.clientWidth < 600 ? [44, 44] : [90, 90], maxZoom: 6 });
+      return;
+    }
+    const guide = pocketGuides.find((item) => item.slug === element.dataset.guide);
+    if (!guide) return;
+    const saved = guide.savedPlaces || [];
+    const map = baseMap(element, { minZoom: 3 });
+    L.marker([guide.lat, guide.lng], { icon: pinIcon(guide.name), title: guide.name, alt: guide.name, keyboard: false, interactive: false }).addTo(map);
+    const pins = saved.map((place) => L.marker([place.lat, place.lng], { icon: pinIcon("", "small"), title: place.name, alt: place.name })
+      .bindPopup(`<span class="map-popup map-popup-place"><span class="map-popup-copy">${place.type ? `<span class="map-popup-country">${escapeHtml(place.type)}</span>` : ""}<span class="map-popup-name">${escapeHtml(place.name)}</span><a class="map-popup-open" href="${escapeHtml(place.googleMapsUrl || googleMapsSearchUrl(`${place.name}, ${guide.name}`))}" target="_blank" rel="noreferrer">Google Maps <span aria-hidden="true">↗</span></a></span></span>`, { className: "solei-popup", maxWidth: 260 })
+      .addTo(map));
+    if (pins.length) map.fitBounds(L.featureGroup(pins).getBounds().extend([guide.lat, guide.lng]), { padding: [48, 48], maxZoom: 15 });
+    else map.setView([guide.lat, guide.lng], guide.zoom || 12);
+  });
+}
