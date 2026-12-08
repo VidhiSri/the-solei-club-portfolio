@@ -1,0 +1,9 @@
+# Cloudflare Pages serves the whole repository. These paths are working files, not part of the website:
+# show the 404 page instead (Pages' _redirects cannot set a 404 status, so they are proxied to /404 with 200;
+# 404.html carries <meta name="robots" content="noindex">). Unknown paths get 404.html with a real 404 automatically.
+/canva_design/* /404 200
+/canva_design /404 200
+/tools/* /404 200
+/tools /404 200
+/README.md /404 200
+/README /404 200

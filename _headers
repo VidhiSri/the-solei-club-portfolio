@@ -1,0 +1,7 @@
+# Keep the working folders out of search engines as well (see _redirects).
+/canva_design/*
+  X-Robots-Tag: noindex
+/tools/*
+  X-Robots-Tag: noindex
+/404
+  X-Robots-Tag: noindex
