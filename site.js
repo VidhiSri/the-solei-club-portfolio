@@ -255,25 +255,51 @@ gallery.addEventListener("keydown", (event) => {
 });
 }
 
-const contactDialog = document.querySelector("#contact-dialog");
-if (contactDialog) {
-  document.querySelectorAll("[data-contact-open]").forEach((button) => {
-    button.addEventListener("click", () => contactDialog.showModal());
-  });
-  document.querySelector(".contact-close").addEventListener("click", () => contactDialog.close());
-  contactDialog.addEventListener("click", (event) => {
-    if (event.target === contactDialog) contactDialog.close();
-  });
-  const contactForm = document.querySelector("#contact-form");
+/* S11: contact form on /services (#contact). Sends via FormSubmit's AJAX endpoint (honeypot _honey, _subject, _template);
+   on failure the mailto fallback appears. ?service=<slug> (visual-content, travel-guide, social-media, custom-guide)
+   preselects the "Interested service" dropdown. Validation messages are our own (the form has novalidate). */
+const contactForm = document.querySelector("#contact-form");
+if (contactForm) {
+  const serviceSelect = contactForm.querySelector("#contact-service");
+  const requestedService = new URLSearchParams(window.location.search).get("service");
+  const requestedOption = requestedService && [...serviceSelect.options].find((option) => option.dataset.service === requestedService);
+  if (requestedOption) serviceSelect.value = requestedOption.value;
+
+  const note = document.querySelector("#contact-form-note");
+  const fallback = document.querySelector("#contact-form-fallback");
+  const success = document.querySelector("#contact-success");
+  const submitButton = contactForm.querySelector("[type=submit]");
+  const defaultNote = note.textContent;
+  const requiredFields = [...contactForm.querySelectorAll("[required]")];
+  const fieldMessage = (field) => {
+    if (field.validity.valueMissing || !field.value.trim()) return field.dataset.errorEmpty;
+    if (!field.validity.valid) return field.dataset.errorInvalid || field.dataset.errorEmpty;
+    return "";
+  };
+  const showFieldError = (field) => {
+    const message = fieldMessage(field);
+    document.querySelector(`#${field.id}-error`).textContent = message;
+    if (message) field.setAttribute("aria-invalid", "true");
+    else field.removeAttribute("aria-invalid");
+    return !message;
+  };
+  // Once a field has shown an error, it re-checks as the visitor types, so the message clears as soon as it is fixed.
+  requiredFields.forEach((field) => field.addEventListener("input", () => { if (field.hasAttribute("aria-invalid")) showFieldError(field); }));
+  requiredFields.forEach((field) => field.addEventListener("blur", () => { if (field.value.trim()) showFieldError(field); }));
+
   contactForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const note = document.querySelector("#contact-form-note");
-    const fallback = document.querySelector("#contact-form-fallback");
-    const submitButton = contactForm.querySelector("[type=submit]");
-    const submitLabel = "Send a message";
+    const invalid = requiredFields.filter((field) => !showFieldError(field));
+    if (invalid.length) {
+      note.textContent = invalid.length === 1 ? "Please check the highlighted field." : `Please check the ${invalid.length} highlighted fields.`;
+      note.classList.add("is-error");
+      invalid[0].focus();
+      return;
+    }
     submitButton.disabled = true;
     submitButton.textContent = "Sending…";
-    note.textContent = "Sending your message securely…";
+    note.classList.remove("is-error");
+    note.textContent = "Sending your message…";
     fallback.hidden = true;
     try {
       const response = await fetch(contactForm.action, {
@@ -286,18 +312,27 @@ if (contactDialog) {
         throw new Error(result.message || "The message could not be sent.");
       }
       contactForm.reset();
-      note.textContent = "Thank you — your message has been sent. Klaudia will be in touch soon.";
+      note.textContent = defaultNote;
+      contactForm.hidden = true;
+      success.hidden = false;
+      success.focus();
     } catch (error) {
-      note.textContent = "We couldn’t send your message just now. Please try again or use the email link below.";
+      note.textContent = "Sorry, your message couldn’t be sent just now. Please try again, or email me directly.";
+      note.classList.add("is-error");
       fallback.hidden = false;
     } finally {
       submitButton.disabled = false;
-      submitButton.innerHTML = `${submitLabel} <span aria-hidden="true">↗</span>`;
+      submitButton.textContent = "Send message";
     }
+  });
+  document.querySelector("#contact-again").addEventListener("click", () => {
+    success.hidden = true;
+    contactForm.hidden = false;
+    contactForm.querySelector("#contact-name").focus();
   });
 }
 
-document.querySelectorAll(".section-intro, .about-photo-wrap, .about-copy, .services-photo-wrap, .service-item, .testimonial-inner, .contact-band, .instagram-grid a, .site-footer").forEach((element) => element.setAttribute("data-reveal", ""));
+document.querySelectorAll(".section-intro, .about-photo-wrap, .about-copy, .service-item, .testimonial-inner, .contact-band, .instagram-grid a, .site-footer").forEach((element) => element.setAttribute("data-reveal", ""));
 if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   document.documentElement.classList.add("has-scroll-reveal");
   const revealObserver = new IntersectionObserver((entries, observer) => {
