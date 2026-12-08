@@ -258,7 +258,7 @@ gallery.addEventListener("keydown", (event) => {
 }
 
 /* S11: contact form on /services (#contact). Sends via FormSubmit's AJAX endpoint (honeypot _honey, _subject, _template);
-   on failure the mailto fallback appears. ?service=<slug> (visual-content, travel-guide, social-media, custom-guide)
+   on failure one error message offers the mailto fallback. ?service=<slug> (visual-content, travel-guide, social-media, custom-guide)
    preselects the "Interested service" dropdown. Validation messages are our own (the form has novalidate). */
 const contactForm = document.querySelector("#contact-form");
 if (contactForm) {
@@ -268,7 +268,6 @@ if (contactForm) {
   if (requestedOption) serviceSelect.value = requestedOption.value;
 
   const note = document.querySelector("#contact-form-note");
-  const fallback = document.querySelector("#contact-form-fallback");
   const success = document.querySelector("#contact-success");
   const submitButton = contactForm.querySelector("[type=submit]");
   const defaultNote = note.textContent;
@@ -302,7 +301,6 @@ if (contactForm) {
     submitButton.textContent = "Sending…";
     note.classList.remove("is-error");
     note.textContent = "Sending your message…";
-    fallback.hidden = true;
     try {
       const response = await fetch(contactForm.action, {
         method: "POST",
@@ -319,9 +317,11 @@ if (contactForm) {
       success.hidden = false;
       success.focus();
     } catch (error) {
-      note.textContent = "Sorry, your message couldn’t be sent just now. Please try again, or email me directly.";
+      const mailto = document.createElement("a");
+      mailto.href = "mailto:thesoleiclub@gmail.com";
+      mailto.textContent = "thesoleiclub@gmail.com";
+      note.replaceChildren("Sorry, your message couldn’t be sent just now. Please try again, or email me at ", mailto, ".");
       note.classList.add("is-error");
-      fallback.hidden = false;
     } finally {
       submitButton.disabled = false;
       submitButton.textContent = "Send message";

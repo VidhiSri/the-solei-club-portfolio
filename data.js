@@ -172,7 +172,7 @@ const featuredGuideSlugs = ["lisbon", "rome", "zakynthos"];
 
 /* "project" links a review to its project page (use the project's slug). */
 const testimonials = [
-  { project: "hacienda-by-wabi", quote: "Working with Klaudia was effortless and inspiring. She understood the feeling we wanted to evoke and translated it into visuals that were both artistic and emotionally rich. The photos and videos made our listing stand out in a sea of sameness.", by: "Hacienda Wabi", place: "Tulum, Mexico" },
+  { project: "hacienda-by-wabi", quote: "Working with Klaudia was effortless and inspiring. She understood the feeling we wanted to evoke and translated it into visuals that were both artistic and emotionally rich. The photos and videos made our listing stand out in a sea of sameness.", by: "Hacienda by Wabi", place: "Tulum, Mexico" },
   { project: "sunn-salt-villa", quote: "Klaudia didn’t just photograph our villa — she captured its essence. Her eye for detail and the relaxed, sun-soaked mood she created made our space feel truly alive. The content she delivered helped us connect with exactly the kind of guests we dreamed of welcoming.", by: "Sun’n Salt Villa", place: "Corfu, Greece" },
   { project: "hotel-pullman-budapest", quote: "Working with Klaudia was super easy, her creative vision in terms of lifestyle photos was perfectly aligning with our brand. She took the time to thoughtfully showcase every part of the guest journey from slow breakfasts to the inviting atmosphere of our bar, the cozy details in each room and quiet staycation moments.", by: "Hotel Pullman", place: "Budapest, Hungary" },
 ];

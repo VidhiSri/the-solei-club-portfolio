@@ -69,11 +69,32 @@ function page(project, index) {
     .replace('<body class="page-portfolio">', '<body class="page-project">')
     .replace('href="/portfolio" aria-current="page"', 'href="/portfolio" aria-current="true"');
 
+  // Two-column layout: portraits pair up (the second, "is-right", sits lower); a landscape spans both columns, and a
+  // portrait left without a partner (before a landscape or at the end) is centred on its own ("is-solo").
+  const sizes = project.images.map(size);
+  const isLandscape = (i) => sizes[i].width > sizes[i].height;
+  const layout = [];
+  let pending = null;
+  sizes.forEach((_, i) => {
+    if (isLandscape(i)) {
+      if (pending !== null) layout[pending] = " is-solo";
+      pending = null;
+      layout[i] = " is-landscape";
+    } else if (pending === null) {
+      pending = i;
+      layout[i] = "";
+    } else {
+      layout[i] = " is-right";
+      pending = null;
+    }
+  });
+  if (pending !== null) layout[pending] = " is-solo";
+
   const gallery = project.images.map((image, i) => {
-    const { width, height } = size(image);
-    const landscape = width > height;
+    const { width, height } = sizes[i];
+    const landscape = isLandscape(i);
     const cap = maxWidth({ width, height }, landscape ? 3 / 2 : 4 / 5);
-    return `            <figure class="gallery-item${landscape ? " is-landscape" : ""}" style="--max-w:${cap}px">
+    return `            <figure class="gallery-item${layout[i]}" style="--max-w:${cap}px">
               <button class="gallery-open" type="button" data-project="${index}" data-image="${i}" aria-label="Enlarge photograph ${i + 1} of ${count}">
                 <img src="${photo(image)}" alt="${esc(project.name)}, ${esc(project.location)}: photograph ${i + 1} of ${count}" width="${width}" height="${height}" loading="lazy" decoding="async" />
               </button>
