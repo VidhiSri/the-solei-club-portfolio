@@ -1,12 +1,5 @@
 const photo = (number) => `/assets/klaudia-${number}.jpg`;
 
-const destinations = [
-  { name: "Warsaw", caption: "City strolls", detail: "A little local guide to slow mornings, tucked-away cafés, and the streets worth wandering.", image: 54 },
-  { name: "Rome", caption: "Iconic landmarks", detail: "Beautiful corners, memorable meals, and a few favorite ways to experience the Eternal City.", image: 55 },
-  { name: "Zakynthos", caption: "Island days", detail: "Clear-water coves, sunlit stops, and the island moments you’ll want to linger over.", image: 56 },
-  { name: "Lisbon", caption: "Rooftops & tiles", detail: "A collection of hillside views, tiled streets, and places to pause for one more pastel de nata.", image: 57 },
-];
-
 /* S3: "Selected stories." cards with a postcard that appears on hover / focus / "Open postcard" tap. */
 function storyCard(slug) {
   const index = projects.findIndex((project) => project.slug === slug);
@@ -62,27 +55,38 @@ if (featuredStories) {
   });
 }
 
+/* S7: pocket guides carousel. The centre slide is the current guide; its neighbours peek in at the sides.
+   Every slide links to its guide page; arrows, dots, ←/→ keys and horizontal swipe/scroll move the carousel. */
 const guideSlides = document.querySelector("#travel-guides");
 const guidePagination = document.querySelector("#guide-pagination");
+const featuredGuides = featuredGuideSlugs.map((slug) => pocketGuides.find((guide) => guide.slug === slug)).filter(Boolean);
 let guideIndex = 0;
 function renderGuides() {
-  const visibleGuides = [-1, 0, 1].map((offset) => (guideIndex + offset + destinations.length) % destinations.length);
+  const total = featuredGuides.length;
+  const visibleGuides = [-1, 0, 1].map((offset) => (guideIndex + offset + total) % total);
   guideSlides.innerHTML = visibleGuides.map((index, position) => {
-    const destination = destinations[index];
+    const guide = featuredGuides[index];
     const active = position === 1;
-    return `<article class="travel-card${active ? " is-active" : " is-neighbor"}" aria-roledescription="slide" aria-label="${index + 1} of ${destinations.length}">
-      <button class="guide-card-select" type="button" data-guide-index="${index}" aria-label="Show ${destination.name} pocket guide" aria-pressed="${active}">
-        <div class="guide-image-wrap"><img src="${photo(destination.image)}" alt="${destination.name} — ${destination.caption}" ${active ? "fetchpriority=high" : "loading=lazy"} /></div>
-        <div class="guide-copy"><p class="eyebrow">Pocket Guide ${String(index + 1).padStart(2, "0")}</p><h3>${destination.name}</h3><p class="guide-caption">${destination.caption}</p><p class="guide-detail">${destination.detail}</p></div>
-      </button>
-      ${active ? '<a class="text-link guide-link" href="https://www.instagram.com/klaudiasgram/" target="_blank" rel="noreferrer">Explore on Instagram <span aria-hidden="true">↗</span></a>' : ""}
+    return `<article class="travel-card${active ? " is-active" : " is-neighbor"}" aria-roledescription="slide" aria-label="${index + 1} of ${total}: ${guide.name}">
+      <a class="guide-card-link" href="${guideUrl(guide)}" draggable="false"${active ? "" : ' tabindex="-1"'}>
+        <div class="guide-image-wrap"><img src="${photo(guide.image)}" alt="${guide.alt}" draggable="false" ${active ? "" : 'loading="lazy" '}decoding="async" /></div>
+        <div class="guide-copy"><p class="eyebrow">${guide.country}</p><h3>${guide.name}</h3><p class="guide-caption">${guide.caption}</p><p class="guide-detail">${guide.detail}</p><span class="guide-open">Open the guide <span aria-hidden="true">→</span></span></div>
+      </a>
     </article>`;
   }).join("");
-  guidePagination.innerHTML = destinations.map((destination, index) => `<button class="guide-dot${index === guideIndex ? " is-active" : ""}" type="button" aria-label="Show ${destination.name} pocket guide" aria-current="${index === guideIndex ? "true" : "false"}" data-guide-index="${index}"></button>`).join("");
-  document.querySelector("#guide-count").textContent = `${String(guideIndex + 1).padStart(2, "0")} / ${String(destinations.length).padStart(2, "0")} · ${destinations.length} guides`;
+  // Dots are updated in place (not re-rendered) so keyboard focus stays on the dot that was pressed.
+  if (!guidePagination.children.length) {
+    guidePagination.innerHTML = featuredGuides.map((guide, index) => `<button class="guide-dot" type="button" aria-label="Show the ${guide.name} pocket guide" data-guide-index="${index}"></button>`).join("");
+  }
+  [...guidePagination.children].forEach((dot, index) => {
+    dot.classList.toggle("is-active", index === guideIndex);
+    dot.setAttribute("aria-current", String(index === guideIndex));
+  });
+  document.querySelector("#guide-count").textContent = `${String(guideIndex + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+  document.querySelector("#guide-status").textContent = `${featuredGuides[guideIndex].name}, guide ${guideIndex + 1} of ${total}`;
 }
 function changeGuide(step) {
-  guideIndex = (guideIndex + step + destinations.length) % destinations.length;
+  guideIndex = (guideIndex + step + featuredGuides.length) % featuredGuides.length;
   renderGuides();
 }
 if (guideSlides && guidePagination) {
@@ -121,11 +125,7 @@ if (guideSlides && guidePagination) {
     if (event.key === "ArrowRight") { event.preventDefault(); changeGuide(1); }
   });
   guideSlides.addEventListener("click", (event) => {
-    if (suppressGuideClick) { event.preventDefault(); return; }
-    const button = event.target.closest("[data-guide-index]");
-    if (!button) return;
-    guideIndex = Number(button.dataset.guideIndex);
-    renderGuides();
+    if (suppressGuideClick) event.preventDefault();
   });
   guidePagination.addEventListener("click", (event) => {
     const button = event.target.closest("[data-guide-index]");

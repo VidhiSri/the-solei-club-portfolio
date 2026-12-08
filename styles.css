@@ -120,36 +120,57 @@ main { flex: 1 0 auto; }
 .service-item ul { margin: 0; padding: 0; color: var(--muted-foreground); font-size: 12px; line-height: 1.9; list-style: none; }
 .service-item li::before { margin-right: 9px; color: var(--primary); content: "—"; }
 
+/* S7 Pocket guides preview: coverflow carousel of the featured guides (data.js); each slide links to its guide page.
+   Active slide is at most ~450px wide, so the ~535-620px guide covers are never enlarged. */
 .travel-section { background: #f3f1eb; }
-.guide-carousel { max-width: 1120px; margin: 0 auto; }
+.guides-intro { margin-bottom: 44px; }
+.guides-subtitle { max-width: 34ch; margin: 14px 0 0; color: var(--muted-foreground); font-family: var(--display); font-size: clamp(20px,1.9vw,23px); font-style: italic; line-height: 1.4; }
+.guides-all { flex-shrink: 0; min-height: 44px; }
+.guides-all:hover span { transform: translateX(4px); }
+.guide-carousel { max-width: 1120px; margin: 0 auto; touch-action: pan-y; }
 .guide-carousel:focus-visible { outline: 1px solid var(--primary); outline-offset: 8px; }
 .travel-grid { display: grid; grid-template-columns: .86fr 1.15fr .86fr; align-items: center; gap: 16px; }
 .travel-card { min-width: 0; overflow: hidden; background: #f0eee7; transition: transform .3s ease, opacity .3s ease, box-shadow .3s ease; }
 .travel-card.is-active { animation: guide-card-in .5s cubic-bezier(.2,.7,.2,1) both; }
 .travel-card.is-neighbor { opacity: .78; transform: scale(.94); }
+.travel-card.is-neighbor:hover { opacity: .92; }
 .travel-card.is-active { position: relative; z-index: 1; box-shadow: 0 16px 40px rgba(39,40,31,.1); }
-.guide-card-select { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.guide-image-wrap { overflow: hidden; aspect-ratio: 1.22; background: var(--muted); }
-.guide-image-wrap img { width: 100%; height: 100%; object-fit: cover; animation: guide-reveal .55s ease both; transition: transform .55s ease; }
-.guide-card-select:hover .guide-image-wrap img, .guide-card-select:focus-visible .guide-image-wrap img { transform: scale(1.035); }
+.guide-card-link { display: block; color: inherit; text-decoration: none; -webkit-user-drag: none; user-select: none; }
+.guide-card-link:focus-visible { outline: 1px solid var(--primary); outline-offset: -6px; }
+/* Square, top-anchored: the guide covers are square Instagram covers with the title near the top edge. */
+.guide-image-wrap { overflow: hidden; aspect-ratio: 1; background: var(--muted); }
+.guide-image-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; animation: guide-reveal .55s ease both; transition: transform .55s ease; }
 .guide-copy { display: flex; min-height: 168px; flex-direction: column; align-items: flex-start; padding: 20px 22px 22px; }
 .travel-card.is-active .guide-copy { min-height: 220px; padding: 25px 28px 26px; }
-.guide-copy .eyebrow { color: var(--muted-foreground); line-height: 1.7; }
+.guide-copy .eyebrow { color: var(--muted-foreground); font-size: 10px; line-height: 1.7; }
 .guide-copy h3 { margin: 13px 0 2px; font-size: clamp(25px,3vw,38px); line-height: 1; }
 .travel-card.is-active .guide-copy h3 { font-size: clamp(38px,4.4vw,56px); }
-.guide-copy .guide-caption { margin: 9px 0 0; color: var(--primary); font-size: 8px; letter-spacing: .13em; text-transform: uppercase; }
-.guide-copy .guide-detail { display: none; max-width: 390px; margin: 16px 0 0; color: var(--muted-foreground); font-size: 11px; line-height: 1.8; }
+.guide-copy .guide-caption { margin: 9px 0 0; color: var(--primary); font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
+.guide-copy .guide-detail { display: none; max-width: 390px; margin: 16px 0 0; color: var(--muted-foreground); font-size: 12px; line-height: 1.8; }
+.guide-open { display: none; align-items: center; gap: 8px; margin-top: 18px; padding-bottom: 3px; border-bottom: 1px solid var(--primary); color: var(--primary); font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+.guide-open span { font-size: 13px; letter-spacing: 0; transition: transform .3s ease; }
 .travel-card.is-active .guide-detail { display: block; }
-.guide-link { margin: 0 28px 24px; }
+.travel-card.is-active .guide-open { display: inline-flex; }
+@media (hover:hover) {
+  .guide-card-link:hover .guide-image-wrap img { transform: scale(1.03); }
+  .guide-card-link:hover .guide-open span { transform: translateX(4px); }
+}
+.guide-card-link:focus-visible .guide-open span { transform: translateX(4px); }
 .guide-controls { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 18px; }
-.guide-pagination { display: flex; align-items: center; gap: 8px; }
-.guide-hint { margin-left: auto; color: var(--muted-foreground); font-size: 9px; letter-spacing: .06em; }
-.guide-dot { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: #c8c6bc; cursor: pointer; transition: background .2s, transform .2s; }
-.guide-dot.is-active { background: var(--primary); transform: scale(1.35); }
+.guide-pagination { display: flex; align-items: center; margin-left: -16px; }
+.guide-dot { position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.guide-dot::before { position: absolute; top: 50%; left: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #c8c6bc; content: ""; transition: background .2s, transform .2s; }
+.guide-dot:hover::before { background: var(--muted-foreground); }
+.guide-dot.is-active::before { background: var(--primary); transform: scale(1.4); }
+.guide-dot:focus-visible { outline: 1px solid var(--primary); outline-offset: -8px; border-radius: 50%; }
 .guide-arrows { display: flex; align-items: center; gap: 10px; }
-.guide-count { margin-right: 8px; color: var(--muted-foreground); font-size: 9px; letter-spacing: .1em; }
-.guide-arrows button { width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 50%; background: transparent; color: var(--foreground); cursor: pointer; font-size: 17px; transition: background .2s; }
-.guide-arrows button:hover { background: var(--muted); }
+.guide-count { margin-right: 8px; color: var(--muted-foreground); font-size: 10px; letter-spacing: .1em; }
+.guide-arrows button { width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 50%; background: transparent; color: var(--foreground); cursor: pointer; font-size: 17px; transition: background .2s, border-color .2s; }
+.guide-arrows button:hover { border-color: var(--primary); background: var(--muted); }
+.guide-arrows button:focus-visible { outline: 1px solid var(--primary); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .guide-card-link:hover .guide-image-wrap img { transform: none; }
+}
 @keyframes guide-reveal { from { opacity: .55; transform: scale(1.015); } to { opacity: 1; transform: scale(1); } }
 
 .testimonial-section { padding: 82px 0 88px; }
@@ -258,23 +279,20 @@ main { flex: 1 0 auto; }
   .about-photo-wrap { width: 90%; }
   .about-copy .section-title { font-size: 40px; }
   .services-photo { max-height: none; }
+  .guides-intro { margin-bottom: 30px; }
   .travel-grid { grid-template-columns: .24fr 1fr .24fr; gap: 6px; }
   .travel-card.is-neighbor { opacity: .72; transform: scale(.9); }
   .travel-card.is-neighbor .guide-copy { display: none; }
-  .guide-image-wrap { aspect-ratio: 1/1.18; }
   .guide-copy { min-height: 105px; padding: 12px; }
   .travel-card.is-active .guide-copy { min-height: 180px; padding: 20px; }
   .guide-copy h3 { margin-top: 8px; font-size: clamp(17px,5vw,23px); }
   .travel-card.is-active .guide-copy h3 { font-size: 40px; }
-  .guide-copy .eyebrow { font-size: 7px; letter-spacing: .1em; }
-  .guide-copy .guide-caption { font-size: 7px; line-height: 1.5; }
-  .guide-copy .guide-detail { font-size: 10px; }
-  .guide-link { margin: 0 20px 20px; font-size: 8px; }
-  .guide-controls { padding-top: 14px; }
-  .guide-hint { font-size: 8px; }
+  .guide-copy .eyebrow { letter-spacing: .14em; }
+  .guide-copy .guide-caption { line-height: 1.5; }
+  .guide-copy .guide-detail { font-size: 12px; }
+  .guide-controls { gap: 8px; padding-top: 14px; }
   .instagram-section { padding-block: 52px; }
   .instagram-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
-  .travel-card h3 { font-size: 25px; }
   .testimonial-section { padding-block: 60px; }
   .contact-band { padding: 56px 6%; }
   .footer-main { align-items: flex-start; flex-direction: column; }

@@ -97,15 +97,18 @@
         </div>
       </section>
 
-      <section class="section travel-section" id="travel">
+      <section class="section travel-section" id="pocket-guides" aria-labelledby="guides-title">
         <div class="container">
-          <div class="section-intro"><div><p class="eyebrow">A curious heart, an open itinerary</p><h2 class="section-title">Pocket <em>guides.</em></h2></div><p class="section-copy section-intro-copy">A few favorite places, gathered into thoughtful little guides for your next escape.</p></div>
-          <div class="guide-carousel" aria-roledescription="carousel" aria-label="The Solei Club pocket guides. Swipe, scroll sideways, or use the arrow keys to browse." tabindex="0">
-            <div class="travel-grid" id="travel-guides" aria-live="polite"></div>
+          <div class="section-intro guides-intro">
+            <div><h2 class="section-title" id="guides-title">Explore the <em>pocket guides.</em></h2><p class="guides-subtitle">Thoughtfully curated places, hidden gems and local favourites.</p></div>
+            <a class="button button-outline guides-all" href="/pocket-guides">Explore pocket guides <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="guide-carousel" role="region" aria-roledescription="carousel" aria-label="Pocket guides. Use the arrow buttons, the left and right arrow keys, or swipe to browse." tabindex="0">
+            <div class="travel-grid" id="travel-guides"></div>
             <div class="guide-controls">
-              <div class="guide-pagination" id="guide-pagination" aria-label="Choose a pocket guide"></div>
-              <span class="guide-hint">Swipe or scroll to browse</span>
-              <div class="guide-arrows"><span class="guide-count" id="guide-count"></span><button type="button" id="guide-previous" aria-label="Previous pocket guide">←</button><button type="button" id="guide-next" aria-label="Next pocket guide">→</button></div>
+              <div class="guide-pagination" id="guide-pagination" role="group" aria-label="Choose a pocket guide"></div>
+              <div class="guide-arrows"><span class="guide-count" id="guide-count" aria-hidden="true"></span><button type="button" id="guide-previous" aria-label="Previous pocket guide">←</button><button type="button" id="guide-next" aria-label="Next pocket guide">→</button></div>
+              <p class="visually-hidden" id="guide-status" aria-live="polite"></p>
             </div>
           </div>
         </div>

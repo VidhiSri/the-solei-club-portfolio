@@ -100,6 +100,21 @@ const portfolioHero = [
 /* The three projects shown under "Selected stories." on the homepage. */
 const featuredProjectSlugs = ["hacienda-by-wabi", "sunn-salt-villa", "palacio-ludovice"];
 
+/*
+ * Pocket guides (S7 homepage preview, S8 The Solei Atlas + guide pages /pocket-guides/<slug>).
+ * "image" is a photo number in /assets like above (the guide's cover); "lat"/"lng" place its map marker.
+ * "project" (optional) links the guide to a matching hotel project by slug.
+ */
+const pocketGuides = [
+  { slug: "warsaw", name: "Warsaw", country: "Poland", caption: "City strolls", detail: "A little local guide to slow mornings, tucked-away cafés, and the streets worth wandering.", image: 54, alt: "Klaudia crossing a Warsaw street with the Palace of Culture and Science behind her", lat: 52.2297, lng: 21.0122 },
+  { slug: "rome", name: "Rome", country: "Italy", caption: "Iconic landmarks", detail: "Beautiful corners, memorable meals, and a few favorite ways to experience the Eternal City.", image: 55, alt: "Klaudia tasting fresh fruit at a market stall in Rome", lat: 41.9028, lng: 12.4964 },
+  { slug: "zakynthos", name: "Zakynthos", country: "Greece", caption: "Island days", detail: "Clear-water coves, sunlit stops, and the island moments you’ll want to linger over.", image: 56, alt: "Klaudia looking out over the turquoise water of a Zakynthos cove", lat: 37.7870, lng: 20.8999 },
+  { slug: "lisbon", name: "Lisbon", country: "Portugal", caption: "Rooftops & tiles", detail: "A collection of hillside views, tiled streets, and places to pause for one more pastel de nata.", image: 57, alt: "Klaudia on the riverside beach in front of Belém Tower, Lisbon", lat: 38.7223, lng: -9.1393, project: "palacio-ludovice" },
+];
+
+/* The three guides in the homepage carousel, in order (the first one starts in the centre). */
+const featuredGuideSlugs = ["lisbon", "rome", "zakynthos"];
+
 /* "project" links a review to its project page (use the project's slug). */
 const testimonials = [
   { project: "hacienda-by-wabi", quote: "Working with Klaudia was effortless and inspiring. She understood the feeling we wanted to evoke and translated it into visuals that were both artistic and emotionally rich. The photos and videos made our listing stand out in a sea of sameness.", by: "Hacienda Wabi", place: "Tulum, Mexico" },
@@ -110,6 +125,7 @@ const testimonials = [
 /* Helpers shared by the site script and the page generator. */
 const postcardNumber = (index) => String(index + 1).padStart(3, "0");
 const projectUrl = (project) => `/portfolio/${project.slug}`;
+const guideUrl = (guide) => `/pocket-guides/${guide.slug}`;
 const postmarkSvg = (from, number) => `<svg class="postmark" viewBox="0 0 100 64" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 22c6-4 12 4 18 0s12-4 18 0"/><path d="M2 32c6-4 12 4 18 0s12-4 18 0"/><path d="M2 42c6-4 12 4 18 0s12-4 18 0"/><circle cx="68" cy="32" r="28"/><circle cx="68" cy="32" r="22.5" stroke-dasharray="1.5 2.5"/></g><text x="68" y="31" text-anchor="middle">${from.toUpperCase()}</text><text class="postmark-no" x="68" y="42" text-anchor="middle">No. ${number}</text></svg>`;
 
-if (typeof module !== "undefined") module.exports = { projects, portfolioHero, featuredProjectSlugs, testimonials, postcardNumber, projectUrl, postmarkSvg };
+if (typeof module !== "undefined") module.exports = { projects, portfolioHero, featuredProjectSlugs, pocketGuides, featuredGuideSlugs, testimonials, postcardNumber, projectUrl, guideUrl, postmarkSvg };
