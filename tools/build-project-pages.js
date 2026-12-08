@@ -180,12 +180,13 @@ ${panels}
 
 function portfolioGridHtml() {
   // All cards share one width: the widest that every cover photo can show sharply at 4:5.
-  const cardMax = Math.min(...projects.map((project) => maxWidth(size(project.images[0]), 4 / 5)));
-  const cards = projects.map((project, index) => {
-    const { width, height } = size(project.images[0]);
+  const cover = (project) => project.cover ?? project.images[0];
+  const cardMax = Math.min(...projects.map((project) => maxWidth(size(cover(project)), 4 / 5)));
+  const cards = projects.map((project) => {
+    const { width, height } = size(cover(project));
     return `            <article class="portfolio-card">
               <a class="story-link" href="${projectUrl(project)}">
-                <div class="story-media"><img src="${photo(project.images[0])}" alt="${esc(project.name)}, ${esc(project.location)}" width="${width}" height="${height}" loading="lazy" decoding="async" /></div>
+                <div class="story-media"><img src="${photo(cover(project))}" alt="${esc(project.name)}, ${esc(project.location)}" width="${width}" height="${height}" loading="lazy" decoding="async" /></div>
                 <div class="story-caption"><h3>${esc(project.name)}</h3><p>${esc(project.location)}</p></div>
               </a>
             </article>`;

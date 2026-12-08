@@ -6,6 +6,8 @@
  *   (e.g. the neighbourhood or brand) and is shown quietly on the project page postcard.
  * - Postcard numbers follow the order of this list (first project = No. 001).
  * - "images" are photo numbers in /assets (klaudia-<number>.jpg); the first one is the cover photo.
+ * - Optional "cover": a different photo number for the project's card on /portfolio (used when the
+ *   portfolio hero already shows images[0], so the same photo never appears twice on that page).
  * - The homepage reads this file directly in the browser.
  * - The portfolio page (portfolio.html) and project pages (portfolio/<slug>.html) are plain static HTML made from this file.
  *   After changing anything here, run `node tools/build-project-pages.js` once and commit the result.
@@ -33,6 +35,7 @@ const projects = [
     location: "Lisbon, Portugal",
     category: "Wine Experience Hotel",
     images: [18, 17, 19, 14, 15, 16],
+    cover: 16,
     postcard: { from: "Lisbon", line: "Old palace walls, a glass of wine and golden Lisbon light." },
   },
   {
@@ -81,15 +84,17 @@ const projects = [
 
 /*
  * Hero photo(s) behind "The portfolio." on /portfolio (photo numbers in /assets, like "images" above).
- * Three photos sit side by side as a triptych, the middle one widest. With a single photo
+ * Interim until a landscape original arrives: three photos of the Palácio Ludovice restaurant and bar sit
+ * edge to edge (no seams) so they read as one wide interior, the middle one widest. With a single photo
  * (e.g. a landscape original: portfolioHero = [{ image: 60, alt: "..." }]) it fills the full width.
  * Each photo is never drawn wider than its file allows, so larger originals fill more by themselves.
+ * Keep these out of the Palácio card on /portfolio (see "cover" above).
  * After changing this, run `node tools/build-project-pages.js` once.
  */
 const portfolioHero = [
-  { image: 19, alt: "A glass of white wine on a marble bar in front of the wine wall at Palácio Ludovice, Lisbon" },
-  { image: 18, alt: "The restaurant at Palácio Ludovice, Lisbon: marble tables beneath tall arched windows" },
-  { image: 14, alt: "Morning coffee and a magazine on a freshly made bed at Palácio Ludovice" },
+  { image: 17, alt: "Marble tables and rattan chairs in the restaurant at Palácio Ludovice, Lisbon, beneath its tall arched entrance" },
+  { image: 18, alt: "The restaurant at Palácio Ludovice, Lisbon: velvet banquettes beneath warmly lit bookshelves" },
+  { image: 19, alt: "A glass of white wine on a marble bar in front of the wine wall at Palácio Ludovice" },
 ];
 
 /* The three projects shown under "Selected stories." on the homepage. */
