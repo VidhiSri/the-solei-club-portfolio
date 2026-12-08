@@ -139,7 +139,7 @@ if (document.querySelector("#testimonial-quote")) {
 
 const menuToggle = document.querySelector(".menu-toggle");
 const mainNav = document.querySelector("#main-nav");
-const mobileNavQuery = window.matchMedia("(max-width: 900px)");
+const mobileNavQuery = window.matchMedia("(max-width: 1024px)");
 function setMenu(open) {
   if (!menuToggle || !mainNav) return;
   menuToggle.setAttribute("aria-expanded", String(open));
