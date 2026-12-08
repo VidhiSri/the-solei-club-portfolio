@@ -26,6 +26,12 @@ function jpegSize(file) {
   throw new Error(`No size found in ${file}`);
 }
 const size = (number) => jpegSize(path.join(root, "assets", `klaudia-${number}.jpg`));
+/*
+ * Sharpness cap: the widest a photo may be drawn (CSS px) without being enlarged more than 1.1x
+ * on a 1x screen, given the crop ratio (width / height) it is shown at.
+ * Larger originals simply raise the cap, so dropping in better files needs no CSS change.
+ */
+const maxWidth = ({ width, height }, ratio = width / height) => Math.round(1.1 * Math.min(width, height * ratio));
 
 // Shared chrome from portfolio.html: everything before <main> and from </main> on.
 const template = fs.readFileSync(path.join(root, "portfolio.html"), "utf8");
@@ -56,8 +62,9 @@ function page(project, index) {
 
   const gallery = project.images.map((image, i) => {
     const { width, height } = size(image);
-    const landscape = width > height ? " is-landscape" : "";
-    return `            <figure class="gallery-item${landscape}">
+    const landscape = width > height;
+    const cap = maxWidth({ width, height }, landscape ? 3 / 2 : 4 / 5);
+    return `            <figure class="gallery-item${landscape ? " is-landscape" : ""}" style="--max-w:${cap}px">
               <button class="gallery-open" type="button" data-project="${index}" data-image="${i}" aria-label="Enlarge photograph ${i + 1} of ${count}">
                 <img src="${photo(image)}" alt="${esc(project.name)}, ${esc(project.location)}: photograph ${i + 1} of ${count}" width="${width}" height="${height}" loading="lazy" decoding="async" />
               </button>
@@ -78,7 +85,7 @@ function page(project, index) {
 ` : "";
 
   html += `    <main id="main">
-      <section class="project-hero" aria-labelledby="project-title">
+      <section class="project-hero" aria-labelledby="project-title" style="--hero-max-w:${maxWidth(hero)}px">
         <div class="project-hero-text">
           <a class="back-link" href="/portfolio"><span aria-hidden="true">←</span> Back to portfolio</a>
           <div class="project-hero-heading">
@@ -109,7 +116,8 @@ function page(project, index) {
             <ul class="postcard-lines">
               <li>${esc(project.name)}</li>
               <li>${esc(project.location)}</li>
-              <li>${esc(project.category)}</li>
+              <li>${esc(project.category)}</li>${project.note ? `
+              <li>${esc(project.note)}</li>` : ""}
             </ul>
           </div>
         </div>
@@ -131,7 +139,7 @@ ${testimonialHtml}
       <nav class="project-pagination" aria-label="More projects">
         <a class="next-project" href="${projectUrl(next)}">
           <span class="next-project-copy">
-            <span class="eyebrow">Next project · Postcard No. ${nextNumber}</span>
+            <span class="eyebrow"><span class="nowrap">Next project</span> · <span class="nowrap">Postcard No. ${nextNumber}</span></span>
             <span class="next-project-name">${esc(next.name)} <span class="next-project-arrow" aria-hidden="true">→</span></span>
             <span class="next-project-place">${esc(next.location)}</span>
           </span>

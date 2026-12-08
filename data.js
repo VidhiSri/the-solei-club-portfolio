@@ -2,6 +2,8 @@
  * The Solei Club: shared project, postcard and testimonial data.
  *
  * Edit names, places, categories, photos and postcard lines here.
+ * - "category" is the kind of place (Hotel, Private villa, ...); optional "note" holds extra detail
+ *   (e.g. the neighbourhood or brand) and is shown quietly on the project page postcard.
  * - Postcard numbers follow the order of this list (first project = No. 001).
  * - "images" are photo numbers in /assets (klaudia-<number>.jpg); the first one is the cover photo.
  * - The homepage reads this file directly in the browser.
@@ -37,7 +39,8 @@ const projects = [
     slug: "hotel-indigo-krakow",
     name: "Hotel Indigo Krakow",
     location: "Krakow, Poland",
-    category: "Wawel Castle",
+    category: "Hotel",
+    note: "Wawel Castle",
     images: [9, 8, 10, 11, 12],
     postcard: { from: "Krakow", line: "Morning walks in the shadow of Wawel Castle." },
   },
@@ -45,7 +48,8 @@ const projects = [
     slug: "hotel-indigo-venice",
     name: "Hotel Indigo Venice",
     location: "Venice, Italy",
-    category: "Sant’Elena by IHG",
+    category: "Hotel",
+    note: "Sant’Elena by IHG",
     images: [20, 21, 22],
     postcard: { from: "Venice", line: "The quiet side of the lagoon, far from the crowds." },
   },

@@ -31,7 +31,7 @@ function storyCard(slug) {
           ${postmarkSvg(project.postcard.from, number)}
           <p class="postcard-greeting">Greetings from ${project.postcard.from}.</p>
           <p class="postcard-line">${project.postcard.line}</p>
-          <p class="postcard-open">Open postcard <span>→</span></p>
+          <p class="postcard-open">Open postcard <span aria-hidden="true">→</span></p>
         </div>
       </div>
       <div class="story-caption"><h3>${project.name}</h3><p>${project.location}</p></div>
@@ -42,6 +42,17 @@ function storyCard(slug) {
 const featuredStories = document.querySelector("#featured-stories");
 if (featuredStories) {
   featuredStories.innerHTML = featuredProjectSlugs.map(storyCard).join("");
+  /* The postcard is hidden from screen readers only while it is invisible: it is exposed whenever
+     the card is focused or opened with the "Open postcard" button (same states that show it in CSS). */
+  const syncPostcard = (card) => {
+    const shown = card.classList.contains("is-postcard-open") || card.querySelector(".story-link") === document.activeElement;
+    card.querySelector(".postcard").setAttribute("aria-hidden", String(!shown));
+  };
+  featuredStories.addEventListener("focusin", (event) => syncPostcard(event.target.closest(".story-card")));
+  featuredStories.addEventListener("focusout", (event) => {
+    const card = event.target.closest(".story-card");
+    requestAnimationFrame(() => syncPostcard(card));
+  });
   featuredStories.addEventListener("click", (event) => {
     const toggle = event.target.closest(".story-toggle");
     if (!toggle) return;
@@ -51,10 +62,12 @@ if (featuredStories) {
       other.classList.remove("is-postcard-open");
       other.querySelector(".story-toggle").setAttribute("aria-expanded", "false");
       other.querySelector(".story-toggle-label").textContent = "Open postcard";
+      syncPostcard(other);
     });
     card.classList.toggle("is-postcard-open", open);
     toggle.setAttribute("aria-expanded", String(open));
     toggle.querySelector(".story-toggle-label").textContent = open ? "Close postcard" : "Open postcard";
+    syncPostcard(card);
   });
 }
 const allProjects = document.querySelector("#all-projects");
