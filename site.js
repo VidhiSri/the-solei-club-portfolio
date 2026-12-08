@@ -7,15 +7,6 @@ const destinations = [
   { name: "Lisbon", caption: "Rooftops & tiles", detail: "A collection of hillside views, tiled streets, and places to pause for one more pastel de nata.", image: 57 },
 ];
 
-function projectCard(project, index) {
-  return `<article class="project-card" data-reveal>
-    <button class="project-open" type="button" data-project="${index}" aria-label="View ${project.name} photo gallery">
-      <img src="${photo(project.images[0])}" alt="${project.name} in ${project.location}" loading="lazy" />
-    </button>
-    <div class="project-caption"><div><h3>${project.name}</h3><p>${project.location} · ${project.category}</p></div></div>
-  </article>`;
-}
-
 /* S3: "Selected stories." cards with a postcard that appears on hover / focus / "Open postcard" tap. */
 function storyCard(slug) {
   const index = projects.findIndex((project) => project.slug === slug);
@@ -70,8 +61,6 @@ if (featuredStories) {
     syncPostcard(card);
   });
 }
-const allProjects = document.querySelector("#all-projects");
-if (allProjects) allProjects.innerHTML = projects.map(projectCard).join("");
 
 const guideSlides = document.querySelector("#travel-guides");
 const guidePagination = document.querySelector("#guide-pagination");
@@ -200,6 +189,7 @@ if (menuToggle && mainNav) {
   else window.addEventListener("resize", onBreakpointChange);
 }
 
+/* Project page lightbox (the dialog is written into portfolio/<slug>.html by tools/build-project-pages.js). */
 const gallery = document.querySelector("#gallery");
 if (gallery) {
   let currentProject = null;

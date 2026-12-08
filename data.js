@@ -7,7 +7,7 @@
  * - Postcard numbers follow the order of this list (first project = No. 001).
  * - "images" are photo numbers in /assets (klaudia-<number>.jpg); the first one is the cover photo.
  * - The homepage reads this file directly in the browser.
- * - Project pages (portfolio/<slug>.html) are plain static HTML made from this file.
+ * - The portfolio page (portfolio.html) and project pages (portfolio/<slug>.html) are plain static HTML made from this file.
  *   After changing anything here, run `node tools/build-project-pages.js` once and commit the result.
  */
 const projects = [
@@ -79,6 +79,19 @@ const projects = [
   },
 ];
 
+/*
+ * Hero photo(s) behind "The portfolio." on /portfolio (photo numbers in /assets, like "images" above).
+ * Three photos sit side by side as a triptych, the middle one widest. With a single photo
+ * (e.g. a landscape original: portfolioHero = [{ image: 60, alt: "..." }]) it fills the full width.
+ * Each photo is never drawn wider than its file allows, so larger originals fill more by themselves.
+ * After changing this, run `node tools/build-project-pages.js` once.
+ */
+const portfolioHero = [
+  { image: 19, alt: "A glass of white wine on a marble bar in front of the wine wall at Palácio Ludovice, Lisbon" },
+  { image: 18, alt: "The restaurant at Palácio Ludovice, Lisbon: marble tables beneath tall arched windows" },
+  { image: 14, alt: "Morning coffee and a magazine on a freshly made bed at Palácio Ludovice" },
+];
+
 /* The three projects shown under "Selected stories." on the homepage. */
 const featuredProjectSlugs = ["hacienda-by-wabi", "sunn-salt-villa", "palacio-ludovice"];
 
@@ -94,4 +107,4 @@ const postcardNumber = (index) => String(index + 1).padStart(3, "0");
 const projectUrl = (project) => `/portfolio/${project.slug}`;
 const postmarkSvg = (from, number) => `<svg class="postmark" viewBox="0 0 100 64" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 22c6-4 12 4 18 0s12-4 18 0"/><path d="M2 32c6-4 12 4 18 0s12-4 18 0"/><path d="M2 42c6-4 12 4 18 0s12-4 18 0"/><circle cx="68" cy="32" r="28"/><circle cx="68" cy="32" r="22.5" stroke-dasharray="1.5 2.5"/></g><text x="68" y="31" text-anchor="middle">${from.toUpperCase()}</text><text class="postmark-no" x="68" y="42" text-anchor="middle">No. ${number}</text></svg>`;
 
-if (typeof module !== "undefined") module.exports = { projects, featuredProjectSlugs, testimonials, postcardNumber, projectUrl, postmarkSvg };
+if (typeof module !== "undefined") module.exports = { projects, portfolioHero, featuredProjectSlugs, testimonials, postcardNumber, projectUrl, postmarkSvg };

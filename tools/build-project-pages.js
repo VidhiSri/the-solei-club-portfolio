@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /*
- * Writes the static project pages portfolio/<slug>.html from /data.js.
+ * Writes the static project pages portfolio/<slug>.html from /data.js, and the generated parts
+ * of portfolio.html (hero photos + project gallery, between the <!-- build:... --> markers).
  * Convenience tool only: the site needs no build step, and nothing in deployment runs this.
  * Usage (from the repo root):  node tools/build-project-pages.js
  * Header and footer markup are copied from portfolio.html so every page stays identical.
@@ -9,7 +10,7 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.resolve(__dirname, "..");
-const { projects, testimonials, postcardNumber, projectUrl, postmarkSvg } = require(path.join(root, "data.js"));
+const { projects, portfolioHero, testimonials, postcardNumber, projectUrl, postmarkSvg } = require(path.join(root, "data.js"));
 
 const esc = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const photo = (number) => `/assets/klaudia-${number}.jpg`;
@@ -37,8 +38,9 @@ const maxWidth = ({ width, height }, ratio = width / height) => Math.round(1.1 *
 const template = fs.readFileSync(path.join(root, "portfolio.html"), "utf8");
 const head = template.slice(0, template.indexOf("    <main id=\"main\">"));
 const foot = template.slice(template.indexOf("    </main>") + "    </main>\n".length);
-const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const galleryDialog = indexHtml.match(/ *<dialog class="gallery-dialog"[\s\S]*?<\/dialog>\n/)[0];
+// Lightbox used by the project page galleries (opened by site.js via [data-project] buttons).
+const galleryDialog = `    <dialog class="gallery-dialog" id="gallery" aria-label="Project photo gallery"><button class="gallery-close" id="gallery-close" aria-label="Close gallery">×</button><h2 id="gallery-title"></h2><p id="gallery-location"></p><img id="gallery-image" alt="" /><div class="gallery-controls"><button id="gallery-previous" aria-label="Previous photograph">←</button><span id="gallery-count"></span><button id="gallery-next" aria-label="Next photograph">→</button></div></dialog>
+`;
 
 function page(project, index) {
   const number = postcardNumber(index);
@@ -152,6 +154,51 @@ ${testimonialHtml}
   html += foot.replace("  </body>", `\n${galleryDialog}  </body>`);
   return html;
 }
+
+/* portfolio.html: fills the regions between "<!-- build:name ... -->" and "<!-- /build -->". */
+function fillRegion(html, name, content) {
+  const pattern = new RegExp(`( *<!-- build:${name}\\b[^>]*-->\\n)[\\s\\S]*?( *<!-- /build -->)`);
+  if (!pattern.test(html)) throw new Error(`Marker build:${name} not found in portfolio.html`);
+  return html.replace(pattern, (match, open, close) => `${open}${content}\n${close}`);
+}
+
+function portfolioHeroHtml() {
+  const sizes = portfolioHero.map(({ image }) => size(image));
+  // Never taller than the shortest photo allows (1.1x); each panel never wider than its photo allows.
+  const maxHeight = Math.round(1.1 * Math.min(...sizes.map((s) => s.height)));
+  const panels = portfolioHero.map(({ image, alt }, i) => {
+    const { width, height } = sizes[i];
+    const feature = portfolioHero.length === 1 || i === Math.floor(portfolioHero.length / 2);
+    return `          <div class="portfolio-hero-photo${feature ? " is-feature" : ""}" style="--max-w:${Math.round(1.1 * width)}px">
+            <img src="${photo(image)}" alt="${esc(alt)}" width="${width}" height="${height}"${feature ? ' fetchpriority="high"' : ""} decoding="async" />
+          </div>`;
+  }).join("\n");
+  return `        <div class="portfolio-hero-photos" style="--hero-max-h:${maxHeight}px">
+${panels}
+        </div>`;
+}
+
+function portfolioGridHtml() {
+  // All cards share one width: the widest that every cover photo can show sharply at 4:5.
+  const cardMax = Math.min(...projects.map((project) => maxWidth(size(project.images[0]), 4 / 5)));
+  const cards = projects.map((project, index) => {
+    const { width, height } = size(project.images[0]);
+    return `            <article class="portfolio-card">
+              <a class="story-link" href="${projectUrl(project)}">
+                <div class="story-media"><img src="${photo(project.images[0])}" alt="${esc(project.name)}, ${esc(project.location)}" width="${width}" height="${height}" loading="lazy" decoding="async" /></div>
+                <div class="story-caption"><h3>${esc(project.name)}</h3><p>${esc(project.location)}</p></div>
+              </a>
+            </article>`;
+  }).join("\n");
+  return `          <div class="portfolio-grid" style="--card-max:${cardMax}px">
+${cards}
+          </div>`;
+}
+
+let portfolioHtml = fillRegion(template, "portfolio-hero", portfolioHeroHtml());
+portfolioHtml = fillRegion(portfolioHtml, "portfolio-grid", portfolioGridHtml());
+fs.writeFileSync(path.join(root, "portfolio.html"), portfolioHtml);
+console.log("wrote portfolio.html");
 
 fs.mkdirSync(path.join(root, "portfolio"), { recursive: true });
 projects.forEach((project, index) => {
