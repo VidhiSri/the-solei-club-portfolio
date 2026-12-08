@@ -743,3 +743,48 @@ span.map-fallback-item .map-fallback-name { color: var(--primary); }
 .page-pocket-guides main .eyebrow, .page-guide main .eyebrow { font-size: 10px; }
 .guide-hero .back-link { min-height: 44px; align-self: flex-start; }
 @media (hover:none) { .map-hint-zoom { display: none; } }
+
+/* S9 About: short homepage teaser + the /about page (split hero reuses the S4 project hero).
+   Every photo is capped at 1.1 x its natural width (--max-w / --hero-max-w). */
+.about-teaser { grid-template-columns: minmax(0,.8fr) minmax(0,1fr); }
+.about-teaser .about-photo-wrap { max-width: 440px; justify-self: end; width: 100%; }
+.about-photo { height: auto; }
+.about-teaser .about-copy .section-title { margin-bottom: 26px; }
+.about-more { min-height: 44px; margin-top: 18px; }
+.about-more:hover span, .about-more:focus-visible span { transform: translateX(4px); }
+.about-hero .project-hero-text { justify-content: center; }
+.about-hero .project-title { max-width: none; }
+.about-hero .project-title em { font-weight: 400; }
+.about-hero .project-hero-photo img { object-position: 50% 30%; }
+.about-hero-intro { max-width: 36ch; margin: 28px 0 0; color: var(--muted-foreground); font-size: 14px; line-height: 1.9; }
+.about-chapter { padding-block: clamp(72px,9vw,128px); }
+.about-chapter-tinted { background: #f3f1eb; }
+.about-chapter-inner { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: clamp(32px,6vw,96px); max-width: 1120px; }
+.about-chapter-copy { max-width: 560px; }
+.about-lead { margin: 6px 0 24px; font-family: var(--display); font-size: clamp(23px,2.2vw,28px); line-height: 1.4; }
+.about-chapter-copy .section-copy { max-width: 520px; }
+.about-split { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: clamp(48px,8vw,112px); max-width: 1120px; }
+.about-split-photo { width: min(100%,var(--max-w,1400px)); max-width: 460px; margin: 0; justify-self: end; }
+.about-split-photo img { width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; }
+.about-split-copy .section-title { margin-bottom: 26px; }
+.about-split-reverse .about-split-photo { order: 2; justify-self: start; }
+.about-split-reverse .about-split-copy { justify-self: end; }
+.about-steps { margin: 0; padding: 0; list-style: none; }
+.about-steps .service-item h3 { margin: 9px 0 10px; font-size: clamp(27px,3vw,34px); }
+.about-steps .service-item p { max-width: 460px; margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.9; }
+.about-steps .service-item:last-child { border-bottom: 0; }
+.about-cta .button { min-height: 44px; }
+.about-cta .button:hover span { transform: translateX(4px); }
+.page-about main .eyebrow { font-size: 10px; }
+@media (max-width:760px) {
+  .about-teaser { grid-template-columns: 1fr; }
+  .about-teaser .about-photo-wrap { justify-self: start; width: 100%; max-width: 420px; }
+  .about-hero .project-hero-text { padding-block: 40px 36px; }
+  .about-hero-intro { margin-top: 20px; font-size: 13px; }
+  .about-chapter { padding-block: 56px; }
+  .about-chapter-inner, .about-split { grid-template-columns: 1fr; gap: 28px; }
+  .about-split { gap: 36px; }
+  .about-split-photo, .about-split-reverse .about-split-photo { order: 0; justify-self: start; width: 100%; max-width: min(420px,var(--max-w,1400px)); }
+  .about-split-reverse .about-split-copy { justify-self: start; }
+  .about-lead { font-size: 22px; }
+}
