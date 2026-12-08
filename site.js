@@ -1,4 +1,4 @@
-const photo = (number) => `assets/klaudia-${number}.jpg`;
+const photo = (number) => `/assets/klaudia-${number}.jpg`;
 
 const projects = [
   { name: "Hacienda by Wabi", location: "Tulum, Mexico", category: "Private villa", images: [2, 3, 4, 5, 6] },
@@ -33,8 +33,11 @@ function projectCard(project, index) {
   </article>`;
 }
 
-document.querySelector("#featured-projects").innerHTML = projects.slice(0, 3).map(projectCard).join("");
-document.querySelector("#all-projects").innerHTML = projects.map(projectCard).join("");
+const featuredProjects = document.querySelector("#featured-projects");
+if (featuredProjects) featuredProjects.innerHTML = projects.slice(0, 3).map(projectCard).join("");
+const allProjects = document.querySelector("#all-projects");
+if (allProjects) allProjects.innerHTML = projects.map(projectCard).join("");
+
 const guideSlides = document.querySelector("#travel-guides");
 const guidePagination = document.querySelector("#guide-pagination");
 let guideIndex = 0;
@@ -58,54 +61,57 @@ function changeGuide(step) {
   guideIndex = (guideIndex + step + destinations.length) % destinations.length;
   renderGuides();
 }
-renderGuides();
-document.querySelector("#guide-previous").addEventListener("click", () => changeGuide(-1));
-document.querySelector("#guide-next").addEventListener("click", () => changeGuide(1));
-const guideCarousel = document.querySelector(".guide-carousel");
-let guidePointerStart = null;
-let suppressGuideClick = false;
-let lastGuideWheel = 0;
-guideCarousel.addEventListener("pointerdown", (event) => {
-  guidePointerStart = { x: event.clientX, y: event.clientY };
-});
-guideCarousel.addEventListener("pointerup", (event) => {
-  if (!guidePointerStart) return;
-  const dx = event.clientX - guidePointerStart.x;
-  const dy = event.clientY - guidePointerStart.y;
-  guidePointerStart = null;
-  if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
-  suppressGuideClick = true;
-  changeGuide(dx < 0 ? 1 : -1);
-  window.setTimeout(() => { suppressGuideClick = false; }, 350);
-});
-guideCarousel.addEventListener("pointercancel", () => { guidePointerStart = null; });
-guideCarousel.addEventListener("wheel", (event) => {
-  if (Math.abs(event.deltaX) < 24 || Math.abs(event.deltaX) < Math.abs(event.deltaY) * 1.15) return;
-  event.preventDefault();
-  const now = Date.now();
-  if (now - lastGuideWheel < 500) return;
-  lastGuideWheel = now;
-  changeGuide(event.deltaX > 0 ? 1 : -1);
-}, { passive: false });
-guideCarousel.addEventListener("keydown", (event) => {
-  if (event.target.closest("input, textarea, select")) return;
-  if (event.key === "ArrowLeft") { event.preventDefault(); changeGuide(-1); }
-  if (event.key === "ArrowRight") { event.preventDefault(); changeGuide(1); }
-});
-guideSlides.addEventListener("click", (event) => {
-  if (suppressGuideClick) { event.preventDefault(); return; }
-  const button = event.target.closest("[data-guide-index]");
-  if (!button) return;
-  guideIndex = Number(button.dataset.guideIndex);
+if (guideSlides && guidePagination) {
   renderGuides();
-});
-guidePagination.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-guide-index]");
-  if (!button) return;
-  guideIndex = Number(button.dataset.guideIndex);
-  renderGuides();
-});
-document.querySelector("#year").textContent = new Date().getFullYear();
+  document.querySelector("#guide-previous").addEventListener("click", () => changeGuide(-1));
+  document.querySelector("#guide-next").addEventListener("click", () => changeGuide(1));
+  const guideCarousel = document.querySelector(".guide-carousel");
+  let guidePointerStart = null;
+  let suppressGuideClick = false;
+  let lastGuideWheel = 0;
+  guideCarousel.addEventListener("pointerdown", (event) => {
+    guidePointerStart = { x: event.clientX, y: event.clientY };
+  });
+  guideCarousel.addEventListener("pointerup", (event) => {
+    if (!guidePointerStart) return;
+    const dx = event.clientX - guidePointerStart.x;
+    const dy = event.clientY - guidePointerStart.y;
+    guidePointerStart = null;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+    suppressGuideClick = true;
+    changeGuide(dx < 0 ? 1 : -1);
+    window.setTimeout(() => { suppressGuideClick = false; }, 350);
+  });
+  guideCarousel.addEventListener("pointercancel", () => { guidePointerStart = null; });
+  guideCarousel.addEventListener("wheel", (event) => {
+    if (Math.abs(event.deltaX) < 24 || Math.abs(event.deltaX) < Math.abs(event.deltaY) * 1.15) return;
+    event.preventDefault();
+    const now = Date.now();
+    if (now - lastGuideWheel < 500) return;
+    lastGuideWheel = now;
+    changeGuide(event.deltaX > 0 ? 1 : -1);
+  }, { passive: false });
+  guideCarousel.addEventListener("keydown", (event) => {
+    if (event.target.closest("input, textarea, select")) return;
+    if (event.key === "ArrowLeft") { event.preventDefault(); changeGuide(-1); }
+    if (event.key === "ArrowRight") { event.preventDefault(); changeGuide(1); }
+  });
+  guideSlides.addEventListener("click", (event) => {
+    if (suppressGuideClick) { event.preventDefault(); return; }
+    const button = event.target.closest("[data-guide-index]");
+    if (!button) return;
+    guideIndex = Number(button.dataset.guideIndex);
+    renderGuides();
+  });
+  guidePagination.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-guide-index]");
+    if (!button) return;
+    guideIndex = Number(button.dataset.guideIndex);
+    renderGuides();
+  });
+}
+const yearElement = document.querySelector("#year");
+if (yearElement) yearElement.textContent = new Date().getFullYear();
 
 let quoteIndex = 0;
 function showQuote() {
@@ -119,47 +125,58 @@ function showQuote() {
   document.querySelector("#testimonial-place").textContent = quote.place;
   document.querySelector("#quote-count").textContent = `0${quoteIndex + 1} / 0${testimonials.length}`;
 }
-showQuote();
-document.querySelector("#previous-quote").addEventListener("click", () => {
-  quoteIndex = (quoteIndex + testimonials.length - 1) % testimonials.length;
+if (document.querySelector("#testimonial-quote")) {
   showQuote();
-});
-document.querySelector("#next-quote").addEventListener("click", () => {
-  quoteIndex = (quoteIndex + 1) % testimonials.length;
-  showQuote();
-});
+  document.querySelector("#previous-quote").addEventListener("click", () => {
+    quoteIndex = (quoteIndex + testimonials.length - 1) % testimonials.length;
+    showQuote();
+  });
+  document.querySelector("#next-quote").addEventListener("click", () => {
+    quoteIndex = (quoteIndex + 1) % testimonials.length;
+    showQuote();
+  });
+}
 
 const menuToggle = document.querySelector(".menu-toggle");
 const mainNav = document.querySelector("#main-nav");
-function closeMenu() {
-  menuToggle.setAttribute("aria-expanded", "false");
-  menuToggle.setAttribute("aria-label", "Open menu");
-  mainNav.classList.remove("is-open");
+const mobileNavQuery = window.matchMedia("(max-width: 900px)");
+function setMenu(open) {
+  if (!menuToggle || !mainNav) return;
+  menuToggle.setAttribute("aria-expanded", String(open));
+  menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  mainNav.classList.toggle("is-open", open);
 }
-menuToggle.addEventListener("click", () => {
-  const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
-  menuToggle.setAttribute("aria-expanded", String(!isOpen));
-  menuToggle.setAttribute("aria-label", isOpen ? "Open menu" : "Close menu");
-  mainNav.classList.toggle("is-open", !isOpen);
-});
-mainNav.addEventListener("click", (event) => {
-  if (event.target.closest("a")) closeMenu();
-});
-window.addEventListener("resize", () => {
-  if (window.innerWidth > 760) closeMenu();
-});
+function closeMenu() { setMenu(false); }
+if (menuToggle && mainNav) {
+  menuToggle.addEventListener("click", () => setMenu(menuToggle.getAttribute("aria-expanded") !== "true"));
+  mainNav.addEventListener("click", (event) => {
+    if (event.target.closest("a")) closeMenu();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || menuToggle.getAttribute("aria-expanded") !== "true") return;
+    closeMenu();
+    menuToggle.focus();
+  });
+  document.addEventListener("click", (event) => {
+    if (menuToggle.getAttribute("aria-expanded") === "true" && !event.target.closest(".site-header")) closeMenu();
+  });
+  const onBreakpointChange = () => { if (!mobileNavQuery.matches) closeMenu(); };
+  if (mobileNavQuery.addEventListener) mobileNavQuery.addEventListener("change", onBreakpointChange);
+  else window.addEventListener("resize", onBreakpointChange);
+}
 
 const gallery = document.querySelector("#gallery");
-let currentProject = null;
-let imageIndex = 0;
-function updateGallery() {
-  const image = currentProject.images[imageIndex];
-  document.querySelector("#gallery-title").textContent = currentProject.name;
-  document.querySelector("#gallery-location").textContent = currentProject.location;
-  const galleryImage = document.querySelector("#gallery-image");
-  galleryImage.src = photo(image);
-  galleryImage.alt = `${currentProject.name}, photograph ${imageIndex + 1} of ${currentProject.images.length}`;
-  document.querySelector("#gallery-count").textContent = `${imageIndex + 1} / ${currentProject.images.length}`;
+if (gallery) {
+  let currentProject = null;
+  let imageIndex = 0;
+  function updateGallery() {
+    const image = currentProject.images[imageIndex];
+    document.querySelector("#gallery-title").textContent = currentProject.name;
+    document.querySelector("#gallery-location").textContent = currentProject.location;
+    const galleryImage = document.querySelector("#gallery-image");
+    galleryImage.src = photo(image);
+    galleryImage.alt = `${currentProject.name}, photograph ${imageIndex + 1} of ${currentProject.images.length}`;
+    document.querySelector("#gallery-count").textContent = `${imageIndex + 1} / ${currentProject.images.length}`;
 }
 function changeGallery(step) {
   if (!currentProject) return;
@@ -184,46 +201,49 @@ gallery.addEventListener("keydown", (event) => {
   if (event.key === "ArrowLeft") changeGallery(-1);
   if (event.key === "ArrowRight") changeGallery(1);
 });
+}
 
 const contactDialog = document.querySelector("#contact-dialog");
-document.querySelectorAll("[data-contact-open]").forEach((button) => {
-  button.addEventListener("click", () => contactDialog.showModal());
-});
-document.querySelector(".contact-close").addEventListener("click", () => contactDialog.close());
-contactDialog.addEventListener("click", (event) => {
-  if (event.target === contactDialog) contactDialog.close();
-});
-const contactForm = document.querySelector("#contact-form");
-contactForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const note = document.querySelector("#contact-form-note");
-  const fallback = document.querySelector("#contact-form-fallback");
-  const submitButton = contactForm.querySelector("[type=submit]");
-  const submitLabel = "Send a message";
-  submitButton.disabled = true;
-  submitButton.textContent = "Sending…";
-  note.textContent = "Sending your message securely…";
-  fallback.hidden = true;
-  try {
-    const response = await fetch(contactForm.action, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(Object.fromEntries(new FormData(contactForm).entries())),
-    });
-    const result = await response.json();
-    if (!response.ok || !(result.success === true || result.success === "true")) {
-      throw new Error(result.message || "The message could not be sent.");
+if (contactDialog) {
+  document.querySelectorAll("[data-contact-open]").forEach((button) => {
+    button.addEventListener("click", () => contactDialog.showModal());
+  });
+  document.querySelector(".contact-close").addEventListener("click", () => contactDialog.close());
+  contactDialog.addEventListener("click", (event) => {
+    if (event.target === contactDialog) contactDialog.close();
+  });
+  const contactForm = document.querySelector("#contact-form");
+  contactForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const note = document.querySelector("#contact-form-note");
+    const fallback = document.querySelector("#contact-form-fallback");
+    const submitButton = contactForm.querySelector("[type=submit]");
+    const submitLabel = "Send a message";
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending…";
+    note.textContent = "Sending your message securely…";
+    fallback.hidden = true;
+    try {
+      const response = await fetch(contactForm.action, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(contactForm).entries())),
+      });
+      const result = await response.json();
+      if (!response.ok || !(result.success === true || result.success === "true")) {
+        throw new Error(result.message || "The message could not be sent.");
+      }
+      contactForm.reset();
+      note.textContent = "Thank you — your message has been sent. Klaudia will be in touch soon.";
+    } catch (error) {
+      note.textContent = "We couldn’t send your message just now. Please try again or use the email link below.";
+      fallback.hidden = false;
+    } finally {
+      submitButton.disabled = false;
+      submitButton.innerHTML = `${submitLabel} <span aria-hidden="true">↗</span>`;
     }
-    contactForm.reset();
-    note.textContent = "Thank you — your message has been sent. Klaudia will be in touch soon.";
-  } catch (error) {
-    note.textContent = "We couldn’t send your message just now. Please try again or use the email link below.";
-    fallback.hidden = false;
-  } finally {
-    submitButton.disabled = false;
-    submitButton.innerHTML = `${submitLabel} <span aria-hidden="true">↗</span>`;
-  }
-});
+  });
+}
 
 document.querySelectorAll(".section-intro, .about-photo-wrap, .about-copy, .services-photo-wrap, .service-item, .testimonial-inner, .contact-band, .instagram-grid a, .site-footer").forEach((element) => element.setAttribute("data-reveal", ""));
 if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
