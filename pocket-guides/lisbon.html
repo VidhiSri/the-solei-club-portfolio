@@ -11,10 +11,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
     <link rel="preload" as="image" href="/assets/klaudia-57.jpg" />
     <link rel="stylesheet" href="/styles.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+    <script src="/vendor/leaflet/leaflet.js" defer></script>
     <script src="/data.js" defer></script>
     <script src="/site.js" defer></script>
   </head>
@@ -54,7 +54,7 @@
           <p class="project-hero-meta"><span>38.72° N · 9.14° W</span><span>4 chapters</span></p>
         </div>
         <div class="project-hero-photo">
-          <img src="/assets/klaudia-57.jpg" alt="Klaudia on the riverside beach in front of Belém Tower, Lisbon" width="607" height="609" fetchpriority="high" />
+          <img src="/assets/klaudia-57.jpg" alt="Klaudia on the riverside beach in front of Belém Tower, Lisbon" width="607" height="609" style="object-position:50% 0;transform-origin:50% 0" fetchpriority="high" />
         </div>
       </section>
 
@@ -130,7 +130,7 @@
             <div class="solei-map guide-map" id="guide-map" data-map="guide" data-guide="lisbon" role="region" aria-label="Map of Lisbon">
             <div class="map-fallback">
               <ol class="map-fallback-list">
-                <li><a href="/pocket-guides/lisbon"><span class="map-fallback-name">Lisbon</span><span class="map-fallback-coords">38.72° N · 9.14° W</span></a></li>
+                <li><span class="map-fallback-item" aria-current="page"><span class="map-fallback-name">Lisbon</span><span class="map-fallback-coords">38.72° N · 9.14° W</span></span></li>
               </ol>
               <p class="map-fallback-note">Saved places in Lisbon are coming soon.</p>
             </div>
@@ -157,15 +157,21 @@
         </div>
       </section>
 
+      <aside class="guide-hotels-note" aria-label="For hotels">
+        <p class="eyebrow">For hotels</p>
+        <p class="guide-hotels-note-line">This guide is an example of the custom-branded guest guides Klaudia creates for hotels.</p>
+        <a class="button button-outline" href="/services?service=custom-guide#contact">Enquire about a custom guide <span aria-hidden="true">→</span></a>
+      </aside>
+
       <nav class="guide-pagination-nav" aria-label="More pocket guides">
         <div class="guide-pagination-links">
           <a class="guide-step guide-step-prev" href="/pocket-guides/zakynthos">
-            <span class="guide-step-photo"><img src="/assets/klaudia-56.jpg" alt="" loading="lazy" decoding="async" /></span>
+            <span class="guide-step-photo"><img src="/assets/klaudia-56.jpg" style="object-position:50% 0;transform-origin:50% 0" alt="" loading="lazy" decoding="async" /></span>
             <span class="guide-step-copy"><span class="eyebrow">Previous guide</span><span class="guide-step-name"><span class="guide-step-arrow" aria-hidden="true">←</span> Zakynthos</span><span class="guide-step-caption">Island days</span></span>
           </a>
           <a class="guide-step guide-step-next" href="/pocket-guides/warsaw">
             <span class="guide-step-copy"><span class="eyebrow">Next guide</span><span class="guide-step-name">Warsaw <span class="guide-step-arrow" aria-hidden="true">→</span></span><span class="guide-step-caption">City strolls</span></span>
-            <span class="guide-step-photo"><img src="/assets/klaudia-54.jpg" alt="" loading="lazy" decoding="async" /></span>
+            <span class="guide-step-photo"><img src="/assets/klaudia-54.jpg" style="object-position:50% 0;transform-origin:50% 0" alt="" loading="lazy" decoding="async" /></span>
           </a>
         </div>
         <a class="back-link" href="/pocket-guides"><span aria-hidden="true">←</span> Back to the Atlas</a>

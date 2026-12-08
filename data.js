@@ -106,7 +106,10 @@ const featuredProjectSlugs = ["hacienda-by-wabi", "sunn-salt-villa", "palacio-lu
  * - "image" is a photo number in /assets like above (the guide's cover); "lat"/"lng" place its map pin;
  *   optional "zoom" sets how close the guide page's map starts (default 12 = city; 10 suits an island).
  * - "detail" is the short intro under the guide's name.
- * - "projects" (optional) lists matching hotel projects by slug; they appear as cards at the end of the guide.
+ * - "imagePosition" (optional) is the cover's focal point wherever it is cropped (CSS object-position, default "50% 0"
+ *   = keep the top, where the "Pocket Guide" lettering sits); hover zooms grow from the same point so nothing at the edge is cut.
+ * - "projects" lists matching hotel projects by slug; they appear as cards in "Where to stay" at the end of the guide.
+ *   While the list is empty that section says "Hotel stories from {city} coming soon" with a link to the portfolio.
  * - "sectionTitles" (optional) renames a chapter for this guide, e.g. { gems: "Hidden gems" } for a city without beaches.
  * - Chapters ("recommendations", "restaurants", "gems", "sights") are lists of places:
  *     { name: "Café name", type: "Café", area: "Alfama", note: "One or two lines in Klaudia’s words.", googleMapsUrl: "https://maps.app.goo.gl/..." }
@@ -123,14 +126,16 @@ const pocketGuides = [
     image: 54, alt: "Klaudia crossing a Warsaw street with the Palace of Culture and Science behind her",
     lat: 52.2297, lng: 21.0122,
     sectionTitles: { gems: "Hidden gems" },
+    projects: [],
     recommendations: [], restaurants: [], gems: [], sights: [], savedPlaces: [],
   },
   {
     slug: "rome", name: "Rome", country: "Italy", caption: "Iconic landmarks",
-    detail: "Beautiful corners, memorable meals, and a few favorite ways to experience the Eternal City.",
-    image: 55, alt: "Klaudia tasting fresh fruit at a market stall in Rome",
+    detail: "Beautiful corners, memorable meals, and a few favourite ways to experience the Eternal City.",
+    image: 55, imagePosition: "50% 0", alt: "Klaudia tasting fresh fruit at a market stall in Rome",
     lat: 41.9028, lng: 12.4964,
     sectionTitles: { gems: "Hidden gems" },
+    projects: [],
     recommendations: [], restaurants: [], gems: [], sights: [], savedPlaces: [],
   },
   {
@@ -138,6 +143,7 @@ const pocketGuides = [
     detail: "Clear-water coves, sunlit stops, and the island moments you’ll want to linger over.",
     image: 56, alt: "Klaudia looking out over the turquoise water of a Zakynthos cove",
     lat: 37.7870, lng: 20.8999, zoom: 10,
+    projects: [],
     recommendations: [], restaurants: [], gems: [], sights: [], savedPlaces: [],
   },
   {
@@ -175,7 +181,9 @@ const testimonials = [
 const postcardNumber = (index) => String(index + 1).padStart(3, "0");
 const projectUrl = (project) => `/portfolio/${project.slug}`;
 const guideUrl = (guide) => `/pocket-guides/${guide.slug}`;
+/* Inline style that keeps a guide cover's focal point in view, at rest and while a hover zoom grows from it. */
+const coverStyle = (guide) => { const position = guide.imagePosition || "50% 0"; return `object-position:${position};transform-origin:${position}`; };
 const googleMapsSearchUrl = (query) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 const postmarkSvg = (from, number) => `<svg class="postmark" viewBox="0 0 100 64" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 22c6-4 12 4 18 0s12-4 18 0"/><path d="M2 32c6-4 12 4 18 0s12-4 18 0"/><path d="M2 42c6-4 12 4 18 0s12-4 18 0"/><circle cx="68" cy="32" r="28"/><circle cx="68" cy="32" r="22.5" stroke-dasharray="1.5 2.5"/></g><text x="68" y="31" text-anchor="middle">${from.toUpperCase()}</text><text class="postmark-no" x="68" y="42" text-anchor="middle">No. ${number}</text></svg>`;
 
-if (typeof module !== "undefined") module.exports = { projects, portfolioHero, featuredProjectSlugs, pocketGuides, guideSections, featuredGuideSlugs, testimonials, postcardNumber, projectUrl, guideUrl, googleMapsSearchUrl, postmarkSvg };
+if (typeof module !== "undefined") module.exports = { projects, portfolioHero, featuredProjectSlugs, pocketGuides, guideSections, featuredGuideSlugs, testimonials, postcardNumber, projectUrl, guideUrl, coverStyle, googleMapsSearchUrl, postmarkSvg };

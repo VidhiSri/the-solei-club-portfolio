@@ -56,7 +56,9 @@ if (featuredStories) {
 }
 
 /* S7: pocket guides carousel. The centre slide is the current guide; its neighbours peek in at the sides.
-   Every slide links to its guide page; arrows, dots, ←/→ keys and horizontal swipe/scroll move the carousel. */
+   Every slide links to its guide page; arrows, dots, ←/→ keys and horizontal swipe/scroll move the carousel.
+   Phones (≤600px, styles.css): one full-width card with only the next card's edge peeking in; tapping that edge moves on. */
+const singleGuideLayout = window.matchMedia("(max-width: 600px)");
 const guideSlides = document.querySelector("#travel-guides");
 const guidePagination = document.querySelector("#guide-pagination");
 const featuredGuides = featuredGuideSlugs.map((slug) => pocketGuides.find((guide) => guide.slug === slug)).filter(Boolean);
@@ -69,7 +71,7 @@ function renderGuides() {
     const active = position === 1;
     return `<article class="travel-card${active ? " is-active" : " is-neighbor"}" aria-roledescription="slide" aria-label="${index + 1} of ${total}: ${guide.name}">
       <a class="guide-card-link" href="${guideUrl(guide)}" draggable="false"${active ? "" : ' tabindex="-1"'}>
-        <div class="guide-image-wrap"><img src="${photo(guide.image)}" alt="${guide.alt}" draggable="false" ${active ? "" : 'loading="lazy" '}decoding="async" /></div>
+        <div class="guide-image-wrap"><img src="${photo(guide.image)}" alt="${guide.alt}" style="${coverStyle(guide)}" draggable="false" ${active ? "" : 'loading="lazy" '}decoding="async" /></div>
         <div class="guide-copy"><p class="eyebrow">${guide.country}</p><h3>${guide.name}</h3><p class="guide-caption">${guide.caption}</p><p class="guide-detail">${guide.detail}</p><span class="guide-open">Open the guide <span aria-hidden="true">→</span></span></div>
       </a>
     </article>`;
@@ -125,7 +127,8 @@ if (guideSlides && guidePagination) {
     if (event.key === "ArrowRight") { event.preventDefault(); changeGuide(1); }
   });
   guideSlides.addEventListener("click", (event) => {
-    if (suppressGuideClick) event.preventDefault();
+    if (suppressGuideClick) { event.preventDefault(); return; }
+    if (singleGuideLayout.matches && event.target.closest(".is-neighbor")) { event.preventDefault(); changeGuide(1); }
   });
   guidePagination.addEventListener("click", (event) => {
     const button = event.target.closest("[data-guide-index]");
@@ -290,7 +293,7 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
 }
 
 /* S8: The Solei Atlas map (/pocket-guides) and the "Saved places" map on each guide page.
-   Leaflet + CARTO Positron tiles load from CDNs; if Leaflet is missing, the static list written into the map
+   Leaflet is self-hosted in /vendor/leaflet (1.9.4); CARTO Positron tiles load from their CDN. If Leaflet is missing, the static list written into the map
    frame by tools/build-guide-pages.js stays in place (and the guide cards below still work). */
 const mapElements = document.querySelectorAll(".solei-map");
 if (mapElements.length && window.L) {
@@ -323,14 +326,19 @@ if (mapElements.length && window.L) {
   mapElements.forEach((element) => {
     if (element.dataset.map === "atlas") {
       const map = baseMap(element, { minZoom: 2, maxZoom: 12 });
+      // A pin opens its guide straight away (click, tap or Enter); hover / keyboard focus shows a name + caption tooltip.
       const markers = pocketGuides.map((guide) => {
-        const popup = `<a class="map-popup" href="${guideUrl(guide)}">
-          <img src="${photo(guide.image)}" alt="" width="72" height="72" />
-          <span class="map-popup-copy"><span class="map-popup-country">${escapeHtml(guide.country)}</span><span class="map-popup-name">${escapeHtml(guide.name)}</span><span class="map-popup-caption">${escapeHtml(guide.caption)}</span><span class="map-popup-open">Open guide <span aria-hidden="true">→</span></span></span>
-        </a>`;
-        return L.marker([guide.lat, guide.lng], { icon: pinIcon(guide.name), title: `${guide.name}: ${guide.caption}`, alt: guide.name, riseOnHover: true })
-          .bindPopup(popup, { className: "solei-popup", closeButton: true, maxWidth: 300, minWidth: 240, autoPanPadding: [24, 24] })
-          .addTo(map);
+        const marker = L.marker([guide.lat, guide.lng], { icon: pinIcon(guide.name), alt: `${guide.name} pocket guide`, riseOnHover: true })
+          .bindTooltip(`<span class="map-tooltip-name">${escapeHtml(guide.name)}</span><span class="map-tooltip-caption">${escapeHtml(guide.caption)}</span><span class="map-tooltip-open">Open the guide <span aria-hidden="true">→</span></span>`, { className: "solei-tooltip", direction: "top", offset: [0, -16], opacity: 1 })
+          .on("click", () => { window.location.href = guideUrl(guide); })
+          .on("keypress", (event) => { if (event.originalEvent.key === "Enter") window.location.href = guideUrl(guide); })
+          // The icon element only exists once the map has a view, so it is labelled as a link when it is added.
+          .on("add", () => {
+            const pin = marker.getElement();
+            pin.setAttribute("role", "link");
+            pin.setAttribute("aria-label", `Open the ${guide.name} pocket guide: ${guide.caption}`);
+          });
+        return marker.addTo(map);
       });
       map.fitBounds(L.featureGroup(markers).getBounds(), { padding: element.clientWidth < 600 ? [44, 44] : [90, 90], maxZoom: 6 });
       return;

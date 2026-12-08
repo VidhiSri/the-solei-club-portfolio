@@ -11,7 +11,7 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.resolve(__dirname, "..");
-const { projects, pocketGuides, guideSections, guideUrl, projectUrl, googleMapsSearchUrl } = require(path.join(root, "data.js"));
+const { projects, pocketGuides, guideSections, guideUrl, coverStyle, projectUrl, googleMapsSearchUrl } = require(path.join(root, "data.js"));
 
 const esc = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const photo = (number) => `/assets/klaudia-${number}.jpg`;
@@ -40,9 +40,15 @@ const template = fs.readFileSync(templateFile, "utf8");
 const head = template.slice(0, template.indexOf("    <main id=\"main\">"));
 const foot = template.slice(template.indexOf("    </main>") + "    </main>\n".length);
 
-/* Shown inside a map frame until Leaflet takes over (or for good, if the map library can't load). */
-function mapFallback(guides, note) {
-  const items = guides.map((guide) => `                <li><a href="${guideUrl(guide)}"><span class="map-fallback-name">${esc(guide.name)}</span><span class="map-fallback-coords">${coords(guide)}</span></a></li>`).join("\n");
+/* Shown inside a map frame until Leaflet takes over (or for good, if the map library can't load).
+   The guide whose page this is (currentSlug) is plain text: a page never links to itself. */
+function mapFallback(guides, note, currentSlug) {
+  const items = guides.map((guide) => {
+    const inner = `<span class="map-fallback-name">${esc(guide.name)}</span><span class="map-fallback-coords">${coords(guide)}</span>`;
+    return guide.slug === currentSlug
+      ? `                <li><span class="map-fallback-item" aria-current="page">${inner}</span></li>`
+      : `                <li><a class="map-fallback-item" href="${guideUrl(guide)}">${inner}</a></li>`;
+  }).join("\n");
   return `            <div class="map-fallback">
               <ol class="map-fallback-list">
 ${items}
@@ -53,10 +59,10 @@ ${items}
 
 function atlasMapHtml() {
   return `          <div class="atlas-map-frame">
-            <div class="solei-map atlas-map" id="atlas-map" data-map="atlas" role="region" aria-label="Map of the pocket guide destinations. Select a pin to preview a guide.">
+            <div class="solei-map atlas-map" id="atlas-map" data-map="atlas" role="region" aria-label="Map of the pocket guide destinations. Select a pin to open its guide.">
 ${mapFallback(pocketGuides, "The interactive map is resting for a moment. Every guide is listed here and below.")}
             </div>
-            <p class="map-hint"><span>Select a pin to preview a guide</span><span class="map-hint-zoom">Click the map to zoom with your scroll wheel</span></p>
+            <p class="map-hint"><span>Select a pin to open its guide</span><span class="map-hint-zoom">Click the map to zoom with your scroll wheel</span></p>
           </div>`;
 }
 
@@ -67,7 +73,7 @@ function guideGridHtml() {
     const { width, height } = size(guide.image);
     return `            <article class="atlas-guide-card">
               <a class="story-link" href="${guideUrl(guide)}">
-                <div class="story-media"><img src="${photo(guide.image)}" alt="${esc(guide.alt)}" width="${width}" height="${height}" loading="lazy" decoding="async" /></div>
+                <div class="story-media"><img src="${photo(guide.image)}" alt="${esc(guide.alt)}" width="${width}" height="${height}" style="${coverStyle(guide)}" loading="lazy" decoding="async" /></div>
                 <div class="story-caption"><p class="eyebrow">${esc(guide.country)}</p><h3>${esc(guide.name)}</h3><p>${esc(guide.caption)}</p><span class="guide-open">Open the guide <span aria-hidden="true">→</span></span></div>
               </a>
             </article>`;
@@ -132,13 +138,8 @@ function page(guide, index) {
     .replace('<body class="page-pocket-guides">', '<body class="page-guide">')
     .replace('href="/pocket-guides" aria-current="page"', 'href="/pocket-guides" aria-current="true"');
 
-  const projectCards = matches.length ? `
-      <section class="section guide-stays-section" aria-labelledby="stays-title">
-        <div class="container">
-          <div class="guide-stays-intro">
-            <p class="eyebrow">Where to stay</p>
-            <h2 class="section-title" id="stays-title">Stays from <em>the portfolio.</em></h2>
-          </div>
+  // "Where to stay" is on every guide: matching portfolio stays, or a quiet "coming soon" with a way into the portfolio.
+  const staysBody = matches.length ? `
           <div class="guide-stays-grid" style="--card-max:${Math.min(...matches.map((project) => maxWidth(size(project.cover ?? project.images[0]), 4 / 5)))}px">
 ${matches.map((project) => {
     const cover = project.cover ?? project.images[0];
@@ -150,10 +151,27 @@ ${matches.map((project) => {
               </a>
             </article>`;
   }).join("\n")}
-          </div>
+          </div>` : `
+          <div class="guide-stays-soon">
+            <p class="guide-stays-soon-line">Hotel stories from ${esc(guide.name)} coming soon.</p>
+            <a class="back-link guide-stays-soon-link" href="/portfolio">Browse the portfolio <span aria-hidden="true">→</span></a>
+          </div>`;
+  const projectCards = `
+      <section class="section guide-stays-section" aria-labelledby="stays-title">
+        <div class="container">
+          <div class="guide-stays-intro">
+            <p class="eyebrow">Where to stay</p>
+            <h2 class="section-title" id="stays-title">Stays from <em>the portfolio.</em></h2>
+          </div>${staysBody}
         </div>
       </section>
-` : "";
+
+      <aside class="guide-hotels-note" aria-label="For hotels">
+        <p class="eyebrow">For hotels</p>
+        <p class="guide-hotels-note-line">This guide is an example of the custom-branded guest guides Klaudia creates for hotels.</p>
+        <a class="button button-outline" href="/services?service=custom-guide#contact">Enquire about a custom guide <span aria-hidden="true">→</span></a>
+      </aside>
+`;
 
   const savedList = saved.length ? `
               <ul class="saved-places-list">
@@ -177,7 +195,7 @@ ${saved.map((place) => `                <li><a href="${esc(place.googleMapsUrl |
           <p class="project-hero-meta"><span>${coords(guide)}</span><span>${guideSections.length} chapters</span></p>
         </div>
         <div class="project-hero-photo">
-          <img src="${photo(guide.image)}" alt="${esc(guide.alt)}" width="${hero.width}" height="${hero.height}" fetchpriority="high" />
+          <img src="${photo(guide.image)}" alt="${esc(guide.alt)}" width="${hero.width}" height="${hero.height}" style="${coverStyle(guide)}" fetchpriority="high" />
         </div>
       </section>
 
@@ -200,7 +218,7 @@ ${guideSections.map((section, i) => sectionHtml(guide, section, i)).join("\n")}
           </div>
           <div class="atlas-map-frame">
             <div class="solei-map guide-map" id="guide-map" data-map="guide" data-guide="${guide.slug}" role="region" aria-label="Map of ${esc(guide.name)}${saved.length ? " with Klaudia’s saved places" : ""}">
-${mapFallback([guide], `Saved places in ${esc(guide.name)} are coming soon.`)}
+${mapFallback([guide], `Saved places in ${esc(guide.name)} are coming soon.`, guide.slug)}
             </div>
             <p class="map-hint"><span>${coords(guide)}</span><span class="map-hint-zoom">Click the map to zoom with your scroll wheel</span></p>
           </div>
@@ -210,12 +228,12 @@ ${projectCards}
       <nav class="guide-pagination-nav" aria-label="More pocket guides">
         <div class="guide-pagination-links">
           <a class="guide-step guide-step-prev" href="${guideUrl(previous)}">
-            <span class="guide-step-photo"><img src="${photo(previous.image)}" alt="" loading="lazy" decoding="async" /></span>
+            <span class="guide-step-photo"><img src="${photo(previous.image)}" style="${coverStyle(previous)}" alt="" loading="lazy" decoding="async" /></span>
             <span class="guide-step-copy"><span class="eyebrow">Previous guide</span><span class="guide-step-name"><span class="guide-step-arrow" aria-hidden="true">←</span> ${esc(previous.name)}</span><span class="guide-step-caption">${esc(previous.caption)}</span></span>
           </a>
           <a class="guide-step guide-step-next" href="${guideUrl(next)}">
             <span class="guide-step-copy"><span class="eyebrow">Next guide</span><span class="guide-step-name">${esc(next.name)} <span class="guide-step-arrow" aria-hidden="true">→</span></span><span class="guide-step-caption">${esc(next.caption)}</span></span>
-            <span class="guide-step-photo"><img src="${photo(next.image)}" alt="" loading="lazy" decoding="async" /></span>
+            <span class="guide-step-photo"><img src="${photo(next.image)}" style="${coverStyle(next)}" alt="" loading="lazy" decoding="async" /></span>
           </a>
         </div>
         <a class="back-link" href="/pocket-guides"><span aria-hidden="true">←</span> Back to the Atlas</a>

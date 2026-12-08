@@ -11,10 +11,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
     <link rel="preload" as="image" href="/assets/klaudia-56.jpg" />
     <link rel="stylesheet" href="/styles.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+    <script src="/vendor/leaflet/leaflet.js" defer></script>
     <script src="/data.js" defer></script>
     <script src="/site.js" defer></script>
   </head>
@@ -54,7 +54,7 @@
           <p class="project-hero-meta"><span>37.79° N · 20.90° E</span><span>4 chapters</span></p>
         </div>
         <div class="project-hero-photo">
-          <img src="/assets/klaudia-56.jpg" alt="Klaudia looking out over the turquoise water of a Zakynthos cove" width="615" height="616" fetchpriority="high" />
+          <img src="/assets/klaudia-56.jpg" alt="Klaudia looking out over the turquoise water of a Zakynthos cove" width="615" height="616" style="object-position:50% 0;transform-origin:50% 0" fetchpriority="high" />
         </div>
       </section>
 
@@ -130,7 +130,7 @@
             <div class="solei-map guide-map" id="guide-map" data-map="guide" data-guide="zakynthos" role="region" aria-label="Map of Zakynthos">
             <div class="map-fallback">
               <ol class="map-fallback-list">
-                <li><a href="/pocket-guides/zakynthos"><span class="map-fallback-name">Zakynthos</span><span class="map-fallback-coords">37.79° N · 20.90° E</span></a></li>
+                <li><span class="map-fallback-item" aria-current="page"><span class="map-fallback-name">Zakynthos</span><span class="map-fallback-coords">37.79° N · 20.90° E</span></span></li>
               </ol>
               <p class="map-fallback-note">Saved places in Zakynthos are coming soon.</p>
             </div>
@@ -140,15 +140,34 @@
         </div>
       </section>
 
+      <section class="section guide-stays-section" aria-labelledby="stays-title">
+        <div class="container">
+          <div class="guide-stays-intro">
+            <p class="eyebrow">Where to stay</p>
+            <h2 class="section-title" id="stays-title">Stays from <em>the portfolio.</em></h2>
+          </div>
+          <div class="guide-stays-soon">
+            <p class="guide-stays-soon-line">Hotel stories from Zakynthos coming soon.</p>
+            <a class="back-link guide-stays-soon-link" href="/portfolio">Browse the portfolio <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+
+      <aside class="guide-hotels-note" aria-label="For hotels">
+        <p class="eyebrow">For hotels</p>
+        <p class="guide-hotels-note-line">This guide is an example of the custom-branded guest guides Klaudia creates for hotels.</p>
+        <a class="button button-outline" href="/services?service=custom-guide#contact">Enquire about a custom guide <span aria-hidden="true">→</span></a>
+      </aside>
+
       <nav class="guide-pagination-nav" aria-label="More pocket guides">
         <div class="guide-pagination-links">
           <a class="guide-step guide-step-prev" href="/pocket-guides/rome">
-            <span class="guide-step-photo"><img src="/assets/klaudia-55.jpg" alt="" loading="lazy" decoding="async" /></span>
+            <span class="guide-step-photo"><img src="/assets/klaudia-55.jpg" style="object-position:50% 0;transform-origin:50% 0" alt="" loading="lazy" decoding="async" /></span>
             <span class="guide-step-copy"><span class="eyebrow">Previous guide</span><span class="guide-step-name"><span class="guide-step-arrow" aria-hidden="true">←</span> Rome</span><span class="guide-step-caption">Iconic landmarks</span></span>
           </a>
           <a class="guide-step guide-step-next" href="/pocket-guides/lisbon">
             <span class="guide-step-copy"><span class="eyebrow">Next guide</span><span class="guide-step-name">Lisbon <span class="guide-step-arrow" aria-hidden="true">→</span></span><span class="guide-step-caption">Rooftops &amp; tiles</span></span>
-            <span class="guide-step-photo"><img src="/assets/klaudia-57.jpg" alt="" loading="lazy" decoding="async" /></span>
+            <span class="guide-step-photo"><img src="/assets/klaudia-57.jpg" style="object-position:50% 0;transform-origin:50% 0" alt="" loading="lazy" decoding="async" /></span>
           </a>
         </div>
         <a class="back-link" href="/pocket-guides"><span aria-hidden="true">←</span> Back to the Atlas</a>
