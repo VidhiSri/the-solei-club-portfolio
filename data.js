@@ -177,6 +177,13 @@ const testimonials = [
   { project: "hotel-pullman-budapest", quote: "Working with Klaudia was super easy, her creative vision in terms of lifestyle photos was perfectly aligning with our brand. She took the time to thoughtfully showcase every part of the guest journey from slow breakfasts to the inviting atmosphere of our bar, the cozy details in each room and quiet staycation moments.", by: "Hotel Pullman", place: "Budapest, Hungary" },
 ];
 
+/* Natural pixel size [width, height] of each /assets/klaudia-<number>.jpg, so images drawn by site.js carry
+   width/height attributes (no layout shift). Update the entry if a photo file is replaced. */
+const photoSizes = { 0: [1536, 1024], 1: [559, 496], 2: [450, 800], 3: [600, 800], 4: [600, 800], 5: [600, 800], 6: [600, 800], 8: [600, 800], 9: [600, 800], 10: [600, 800], 11: [1200, 1600], 12: [600, 800], 14: [534, 799], 15: [799, 534], 16: [534, 799], 17: [534, 799], 18: [1069, 1600], 19: [534, 799], 20: [534, 799], 21: [534, 799], 22: [534, 799], 23: [600, 800], 24: [450, 800], 25: [450, 800], 26: [1200, 1600], 27: [534, 799], 30: [900, 1600], 31: [900, 1600], 32: [600, 800], 33: [600, 800], 34: [900, 1600], 35: [890, 1599], 36: [900, 1600], 37: [899, 1599], 38: [899, 1599], 39: [600, 800], 41: [600, 800], 42: [600, 800], 44: [600, 800], 46: [600, 800], 47: [900, 1600], 48: [450, 800], 49: [600, 800], 50: [534, 799], 54: [619, 610], 55: [534, 609], 56: [615, 616], 57: [607, 609] };
+
+/* Public address used for Open Graph links (og:url, og:image). Change once the custom domain is live. */
+const siteUrl = "https://the-solei-club.pages.dev";
+
 /* Helpers shared by the site script and the page generator. */
 const postcardNumber = (index) => String(index + 1).padStart(3, "0");
 const projectUrl = (project) => `/portfolio/${project.slug}`;
@@ -186,4 +193,4 @@ const coverStyle = (guide) => { const position = guide.imagePosition || "50% 0";
 const googleMapsSearchUrl = (query) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 const postmarkSvg = (from, number) => `<svg class="postmark" viewBox="0 0 100 64" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 22c6-4 12 4 18 0s12-4 18 0"/><path d="M2 32c6-4 12 4 18 0s12-4 18 0"/><path d="M2 42c6-4 12 4 18 0s12-4 18 0"/><circle cx="68" cy="32" r="28"/><circle cx="68" cy="32" r="22.5" stroke-dasharray="1.5 2.5"/></g><text x="68" y="31" text-anchor="middle">${from.toUpperCase()}</text><text class="postmark-no" x="68" y="42" text-anchor="middle">No. ${number}</text></svg>`;
 
-if (typeof module !== "undefined") module.exports = { projects, portfolioHero, featuredProjectSlugs, pocketGuides, guideSections, featuredGuideSlugs, testimonials, postcardNumber, projectUrl, guideUrl, coverStyle, googleMapsSearchUrl, postmarkSvg };
+if (typeof module !== "undefined") module.exports = { siteUrl, photoSizes, projects, portfolioHero, featuredProjectSlugs, pocketGuides, guideSections, featuredGuideSlugs, testimonials, postcardNumber, projectUrl, guideUrl, coverStyle, googleMapsSearchUrl, postmarkSvg };

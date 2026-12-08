@@ -1,4 +1,6 @@
 const photo = (number) => `/assets/klaudia-${number}.jpg`;
+/* width="…" height="…" attributes for a photo (natural size from data.js), so the page does not shift as it loads. */
+const photoDims = (number) => (photoSizes[number] ? `width="${photoSizes[number][0]}" height="${photoSizes[number][1]}" ` : "");
 
 /* S3: "Selected stories." cards with a postcard that appears on hover / focus / "Open postcard" tap. */
 function storyCard(slug) {
@@ -9,7 +11,7 @@ function storyCard(slug) {
   return `<article class="story-card" data-reveal>
     <a class="story-link" href="${projectUrl(project)}">
       <div class="story-media">
-        <img src="${photo(project.images[0])}" alt="${project.name}, ${project.location}" loading="lazy" />
+        <img src="${photo(project.images[0])}" alt="${project.name}, ${project.location}" ${photoDims(project.images[0])}loading="lazy" decoding="async" />
         <div class="postcard" id="postcard-${project.slug}" aria-hidden="true">
           <p class="postcard-no">Postcard No. ${number}</p>
           ${postmarkSvg(project.postcard.from, number)}
@@ -71,7 +73,7 @@ function renderGuides() {
     const active = position === 1;
     return `<article class="travel-card${active ? " is-active" : " is-neighbor"}" aria-roledescription="slide" aria-label="${index + 1} of ${total}: ${guide.name}">
       <a class="guide-card-link" href="${guideUrl(guide)}" draggable="false"${active ? "" : ' tabindex="-1"'}>
-        <div class="guide-image-wrap"><img src="${photo(guide.image)}" alt="${guide.alt}" style="${coverStyle(guide)}" draggable="false" ${active ? "" : 'loading="lazy" '}decoding="async" /></div>
+        <div class="guide-image-wrap"><img src="${photo(guide.image)}" alt="${guide.alt}" ${photoDims(guide.image)}style="${coverStyle(guide)}" draggable="false" ${active ? "" : 'loading="lazy" '}decoding="async" /></div>
         <div class="guide-copy"><p class="eyebrow">${guide.country}</p><h3>${guide.name}</h3><p class="guide-caption">${guide.caption}</p><p class="guide-detail">${guide.detail}</p><span class="guide-open">Open the guide <span aria-hidden="true">→</span></span></div>
       </a>
     </article>`;

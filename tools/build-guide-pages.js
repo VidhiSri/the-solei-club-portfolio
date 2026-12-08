@@ -11,7 +11,7 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.resolve(__dirname, "..");
-const { projects, pocketGuides, guideSections, guideUrl, coverStyle, projectUrl, googleMapsSearchUrl } = require(path.join(root, "data.js"));
+const { projects, pocketGuides, guideSections, guideUrl, coverStyle, projectUrl, googleMapsSearchUrl, siteUrl } = require(path.join(root, "data.js"));
 
 const esc = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const photo = (number) => `/assets/klaudia-${number}.jpg`;
@@ -35,6 +35,13 @@ const maxWidth = ({ width, height }, ratio = width / height) => Math.round(1.1 *
 const coords = ({ lat, lng }) => `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? "N" : "S"} · ${Math.abs(lng).toFixed(2)}° ${lng >= 0 ? "E" : "W"}`;
 const mapsQuery = (guide) => googleMapsSearchUrl(`${guide.name}, ${guide.country}`);
 
+/* Page-specific Open Graph tags (og:title / og:description / og:url / og:image) in the head copied from pocket-guides.html. */
+const withOpenGraph = (html, { title, description, url, image }) => html
+  .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${esc(title)}" />`)
+  .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${esc(description)}" />`)
+  .replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${siteUrl}${url}" />`)
+  .replace(/<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${siteUrl}${image}" />`);
+const dims = (number) => { const { width, height } = size(number); return `width="${width}" height="${height}"`; };
 const templateFile = path.join(root, "pocket-guides.html");
 const template = fs.readFileSync(templateFile, "utf8");
 const head = template.slice(0, template.indexOf("    <main id=\"main\">"));
@@ -131,7 +138,7 @@ function page(guide, index) {
   const saved = guide.savedPlaces || [];
   const matches = (guide.projects || []).map((slug) => projects.find((project) => project.slug === slug)).filter(Boolean);
 
-  let html = head
+  let html = withOpenGraph(head, { title: `${guide.name} Pocket Guide — The Solei Club`, description, url: guideUrl(guide), image: photo(guide.image) })
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(guide.name)} Pocket Guide — The Solei Club</title>`)
     .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${esc(description)}" />`)
     .replace('<link rel="stylesheet" href="/styles.css" />', `<link rel="preload" as="image" href="${photo(guide.image)}" />\n    <link rel="stylesheet" href="/styles.css" />`)
@@ -228,12 +235,12 @@ ${projectCards}
       <nav class="guide-pagination-nav" aria-label="More pocket guides">
         <div class="guide-pagination-links">
           <a class="guide-step guide-step-prev" href="${guideUrl(previous)}">
-            <span class="guide-step-photo"><img src="${photo(previous.image)}" style="${coverStyle(previous)}" alt="" loading="lazy" decoding="async" /></span>
+            <span class="guide-step-photo"><img src="${photo(previous.image)}" ${dims(previous.image)} style="${coverStyle(previous)}" alt="" loading="lazy" decoding="async" /></span>
             <span class="guide-step-copy"><span class="eyebrow">Previous guide</span><span class="guide-step-name"><span class="guide-step-arrow" aria-hidden="true">←</span> ${esc(previous.name)}</span><span class="guide-step-caption">${esc(previous.caption)}</span></span>
           </a>
           <a class="guide-step guide-step-next" href="${guideUrl(next)}">
             <span class="guide-step-copy"><span class="eyebrow">Next guide</span><span class="guide-step-name">${esc(next.name)} <span class="guide-step-arrow" aria-hidden="true">→</span></span><span class="guide-step-caption">${esc(next.caption)}</span></span>
-            <span class="guide-step-photo"><img src="${photo(next.image)}" style="${coverStyle(next)}" alt="" loading="lazy" decoding="async" /></span>
+            <span class="guide-step-photo"><img src="${photo(next.image)}" ${dims(next.image)} style="${coverStyle(next)}" alt="" loading="lazy" decoding="async" /></span>
           </a>
         </div>
         <a class="back-link" href="/pocket-guides"><span aria-hidden="true">←</span> Back to the Atlas</a>

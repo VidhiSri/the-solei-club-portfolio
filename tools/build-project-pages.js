@@ -10,7 +10,7 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.resolve(__dirname, "..");
-const { projects, portfolioHero, testimonials, postcardNumber, projectUrl, postmarkSvg } = require(path.join(root, "data.js"));
+const { projects, portfolioHero, testimonials, postcardNumber, projectUrl, postmarkSvg, siteUrl } = require(path.join(root, "data.js"));
 
 const esc = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const photo = (number) => `/assets/klaudia-${number}.jpg`;
@@ -32,6 +32,13 @@ const size = (number) => jpegSize(path.join(root, "assets", `klaudia-${number}.j
  * on a 1x screen, given the crop ratio (width / height) it is shown at.
  * Larger originals simply raise the cap, so dropping in better files needs no CSS change.
  */
+/* Page-specific Open Graph tags (og:title / og:description / og:url / og:image) in a head copied from a template page. */
+const withOpenGraph = (html, { title, description, url, image }) => html
+  .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${esc(title)}" />`)
+  .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${esc(description)}" />`)
+  .replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${siteUrl}${url}" />`)
+  .replace(/<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${siteUrl}${image}" />`);
+const dims = (number) => { const { width, height } = size(number); return `width="${width}" height="${height}"`; };
 const maxWidth = ({ width, height }, ratio = width / height) => Math.round(1.1 * Math.min(width, height * ratio));
 
 // Shared chrome from portfolio.html: everything before <main> and from </main> on.
@@ -55,7 +62,7 @@ function page(project, index) {
   const hero = size(project.images[0]);
   const stamp = project.images[count - 1];
 
-  let html = head
+  let html = withOpenGraph(head, { title: `${title} — The Solei Club`, description, url: projectUrl(project), image: photo(project.images[0]) })
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} — The Solei Club</title>`)
     .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${esc(description)}" />`)
     .replace('<link rel="stylesheet" href="/styles.css" />', `<link rel="preload" as="image" href="${photo(project.images[0])}" />\n    <link rel="stylesheet" href="/styles.css" />`)
@@ -113,7 +120,7 @@ function page(project, index) {
           <div class="postcard-address" aria-hidden="true">
             <div class="postcard-corner">
               ${postmarkSvg(project.postcard.from, number)}
-              <span class="postcard-stamp"><img src="${photo(stamp)}" alt="" loading="lazy" decoding="async" /></span>
+              <span class="postcard-stamp"><img src="${photo(stamp)}" alt="" ${dims(stamp)} loading="lazy" decoding="async" /></span>
             </div>
             <ul class="postcard-lines">
               <li>${esc(project.name)}</li>
@@ -145,7 +152,7 @@ ${testimonialHtml}
             <span class="next-project-name">${esc(next.name)} <span class="next-project-arrow" aria-hidden="true">→</span></span>
             <span class="next-project-place">${esc(next.location)}</span>
           </span>
-          <span class="next-project-photo"><img src="${photo(next.images[0])}" alt="" loading="lazy" decoding="async" /></span>
+          <span class="next-project-photo"><img src="${photo(next.images[0])}" alt="" ${dims(next.images[0])} loading="lazy" decoding="async" /></span>
         </a>
         <a class="back-link" href="/portfolio"><span aria-hidden="true">←</span> Back to portfolio</a>
       </nav>
