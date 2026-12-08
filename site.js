@@ -140,27 +140,51 @@ if (guideSlides && guidePagination) {
 const yearElement = document.querySelector("#year");
 if (yearElement) yearElement.textContent = new Date().getFullYear();
 
-let quoteIndex = 0;
-function showQuote() {
-  const quote = testimonials[quoteIndex];
-  const quoteElement = document.querySelector("#testimonial-quote");
-  quoteElement.textContent = `“${quote.quote}”`;
-  quoteElement.classList.remove("quote-enter");
-  void quoteElement.offsetWidth;
-  quoteElement.classList.add("quote-enter");
-  document.querySelector("#testimonial-by").textContent = quote.by;
-  document.querySelector("#testimonial-place").textContent = quote.place;
-  document.querySelector("#quote-count").textContent = `0${quoteIndex + 1} / 0${testimonials.length}`;
-}
-if (document.querySelector("#testimonial-quote")) {
-  showQuote();
-  document.querySelector("#previous-quote").addEventListener("click", () => {
-    quoteIndex = (quoteIndex + testimonials.length - 1) % testimonials.length;
-    showQuote();
+/* S10: testimonials slider. All quotes sit in one grid cell, so the slider is always as tall as the longest
+   quote and never jumps; only the current one is visible. Longer quotes get slightly smaller type.
+   Arrows, ←/→ keys (when the slider has focus) and horizontal swipe move between quotes. */
+const quoteSlides = document.querySelector("#testimonial-slides");
+if (quoteSlides) {
+  const total = testimonials.length;
+  const pad = (number) => String(number).padStart(2, "0");
+  const quoteSize = (text) => (text.length > 290 ? "is-long" : text.length > 250 ? "is-medium" : "is-short");
+  quoteSlides.innerHTML = testimonials.map((item, index) => `<figure class="testimonial-slide ${quoteSize(item.quote)}" aria-roledescription="slide" aria-label="${index + 1} of ${total}">
+      <blockquote>${item.quote}</blockquote>
+      <figcaption><span class="testimonial-by">${item.by}</span><span class="testimonial-place">${item.place}</span></figcaption>
+    </figure>`).join("");
+  const slides = [...quoteSlides.children];
+  let quoteIndex = 0;
+  const showQuote = (announce) => {
+    slides.forEach((slide, index) => {
+      const active = index === quoteIndex;
+      slide.classList.toggle("is-active", active);
+      slide.setAttribute("aria-hidden", String(!active));
+    });
+    document.querySelector("#quote-count").textContent = `${pad(quoteIndex + 1)} / ${pad(total)}`;
+    if (announce) document.querySelector("#quote-status").textContent = `Testimonial ${quoteIndex + 1} of ${total}: ${testimonials[quoteIndex].by}`;
+  };
+  const changeQuote = (step) => {
+    quoteIndex = (quoteIndex + step + total) % total;
+    showQuote(true);
+  };
+  showQuote(false);
+  document.querySelector("#previous-quote").addEventListener("click", () => changeQuote(-1));
+  document.querySelector("#next-quote").addEventListener("click", () => changeQuote(1));
+  const quoteSlider = document.querySelector(".testimonial-slider");
+  quoteSlider.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") { event.preventDefault(); changeQuote(-1); }
+    if (event.key === "ArrowRight") { event.preventDefault(); changeQuote(1); }
   });
-  document.querySelector("#next-quote").addEventListener("click", () => {
-    quoteIndex = (quoteIndex + 1) % testimonials.length;
-    showQuote();
+  let quotePointerStart = null;
+  quoteSlider.addEventListener("pointerdown", (event) => { quotePointerStart = { x: event.clientX, y: event.clientY }; });
+  quoteSlider.addEventListener("pointercancel", () => { quotePointerStart = null; });
+  quoteSlider.addEventListener("pointerup", (event) => {
+    if (!quotePointerStart || event.target.closest("button")) { quotePointerStart = null; return; }
+    const dx = event.clientX - quotePointerStart.x;
+    const dy = event.clientY - quotePointerStart.y;
+    quotePointerStart = null;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+    changeQuote(dx < 0 ? 1 : -1);
   });
 }
 

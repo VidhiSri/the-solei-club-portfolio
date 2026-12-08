@@ -82,7 +82,7 @@
       <section class="section about-section" id="about" aria-labelledby="about-title">
         <div class="container about-layout about-teaser">
           <div class="about-photo-wrap"><img class="about-photo" src="/assets/klaudia-38.jpg" alt="Klaudia on a sunlit terrace overlooking the sea in Corfu" width="899" height="1599" loading="lazy" decoding="async" /></div>
-          <div class="about-copy"><h2 class="section-title" id="about-title">The person behind <em>the stories.</em></h2><p class="section-copy">Hi, I’m Klaudia, a traveller and storyteller with a background in hospitality and a strong eye for design.</p><p class="section-copy">I create authentic, visually captivating content that brings out the unique charm of boutique stays, hotels and lifestyle brands.</p><a class="button button-outline about-more" href="/about">More about me <span aria-hidden="true">→</span></a></div>
+          <div class="about-copy"><h2 class="section-title" id="about-title">The person behind <em class="nowrap">the stories.</em></h2><p class="section-copy">Hi, I’m Klaudia, a traveller and storyteller with a background in hospitality and a strong eye for design.</p><p class="section-copy">I create authentic, visually captivating content that brings out the unique charm of boutique stays, hotels and lifestyle brands.</p><a class="button button-outline about-more" href="/about">More about me <span aria-hidden="true">→</span></a></div>
         </div>
       </section>
 
@@ -114,8 +114,16 @@
         </div>
       </section>
 
-      <section class="section testimonial-section" id="kind-words">
-        <div class="container testimonial-inner"><p class="eyebrow">Kind words from beautiful places</p><span class="quote-mark" aria-hidden="true">“</span><blockquote id="testimonial-quote"></blockquote><p class="testimonial-by" id="testimonial-by"></p><p class="testimonial-place" id="testimonial-place"></p><div class="testimonial-controls"><button type="button" id="previous-quote" aria-label="Previous testimonial">←</button><span id="quote-count"></span><button type="button" id="next-quote" aria-label="Next testimonial">→</button></div></div>
+      <section class="section testimonial-section" id="kind-words" aria-labelledby="kind-words-title">
+        <div class="container testimonial-inner">
+          <h2 class="section-title testimonial-title" id="kind-words-title">Kind words from <em>beautiful places.</em></h2>
+          <div class="testimonial-slider" role="region" aria-roledescription="carousel" aria-label="Testimonials. Use the arrow buttons, the left and right arrow keys, or swipe to browse." tabindex="0">
+            <span class="quote-mark" aria-hidden="true">“</span>
+            <div class="testimonial-slides" id="testimonial-slides"></div>
+            <div class="testimonial-controls"><button type="button" id="previous-quote" aria-label="Previous testimonial">←</button><span id="quote-count" aria-hidden="true"></span><button type="button" id="next-quote" aria-label="Next testimonial">→</button></div>
+            <p class="visually-hidden" id="quote-status" aria-live="polite"></p>
+          </div>
+        </div>
       </section>
 
       <section class="contact-band" id="contact"><p class="eyebrow">Your space. Our next story.</p><h2>Let’s create something <em>beautiful.</em></h2><button class="button button-dark" type="button" data-contact-open>Let’s create together <span aria-hidden="true">↗</span></button></section>
